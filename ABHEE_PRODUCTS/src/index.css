@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+@theme {
+  --color-abhee-yellow: #FFE52A;
+  --color-abhee-red: #CF0F0F;
+  --color-abhee-orange: #F99A16;
+  --color-abhee-cream: #FDF9F0;
+  --color-abhee-ink: #181210;
+  --color-abhee-muted: #574942;
+  --color-abhee-line: #E9E2D6;
+  --font-display: "Bebas Neue", "Poppins", sans-serif;
+  --font-heading: "Poppins", "Noto Sans Sinhala", sans-serif;
+  --font-editorial: "Playfair Display", Georgia, serif;
+  --font-body: "Manrope", "Noto Sans Sinhala", sans-serif;
+  --font-sinhala: "Noto Sans Sinhala", "Manrope", sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    scroll-behavior: smooth;
+    color: #181210;
+    background-color: #ffffff;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-heading {
+  font-family: var(--font-heading);
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+.font-sinhala {
+  font-family: var(--font-sinhala);
+}
+
+/* Signature Zoff-inspired crisp drop-extrusion headlines tailored to ABHEE palette */
+.abhee-hero-shadow {
+  text-shadow: 0 5px 0 #7E0909, 0 10px 24px rgba(24, 18, 16, 0.22);
+}
+
+.abhee-pop-heading {
+  color: #F99A16;
+  text-shadow: 0 3px 0 #8A1E08;
+}
+
+.abhee-pop-heading-white {
+  color: #FFFFFF;
+  text-shadow: 0 3px 0 #181210;
+}
+
+.abhee-btn-shadow {
+  box-shadow: 0 4px 0 #181210;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease;
+}
+
+.abhee-btn-shadow:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #181210;
+}
+
+.abhee-btn-shadow:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #181210;
+}
+
+@keyframes abhee-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-abhee-marquee {
+  display: flex;
+  width: max-content;
+  animation: abhee-marquee 30s linear infinite;
+}
+
+.animate-abhee-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-abhee-marquee {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---------- Motion: scroll reveals, floats and header (all skipped under reduced motion) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .abhee-reveal {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition:
+      opacity 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+      transform 750ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+  }
+
+  /* Tiles and cards land like a sticker: rise, settle from a slight tilt and scale. */
+  .abhee-reveal.abhee-reveal-pop {
+    transform: translate3d(0, 36px, 0) scale(0.94) rotate(-1.5deg);
+    transition:
+      opacity 600ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+      transform 750ms cubic-bezier(0.34, 1.4, 0.64, 1) var(--reveal-delay, 0ms);
+  }
+
+  .abhee-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @keyframes abhee-float {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    50% { transform: translate3d(0, -8px, 0) rotate(-1deg); }
+  }
+
+  .animate-abhee-float {
+    animation: abhee-float 5s ease-in-out infinite;
+  }
+
+  @keyframes abhee-wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-8deg); }
+    75% { transform: rotate(8deg); }
+  }
+
+  .abhee-wiggle-on-hover:hover .abhee-wiggle-target,
+  .abhee-wiggle-on-hover:focus-visible .abhee-wiggle-target {
+    animation: abhee-wiggle 450ms ease-in-out;
+  }
+
+  @keyframes abhee-page-in {
+    from { opacity: 0; transform: translate3d(0, 14px, 0); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .abhee-page-enter {
+    animation: abhee-page-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* Hide scrollbars cleanly for horizontal carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

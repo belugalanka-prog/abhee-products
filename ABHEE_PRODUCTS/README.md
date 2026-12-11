@@ -6,7 +6,7 @@ The storefront is a React app. The server is an Express API that runs as a Verce
 - **Admin panel:** `/control-panel` (`/admin` redirects there)
 
 ## What's inside
-
+   
 | Area | How it works |
 | --- | --- |
 | Orders | Each order is created inside a single database transaction. Prices come from the database, never from the browser. Stock is locked and deducted in the same step, so two people can't buy the last pack. Pressing submit twice can't create two orders. Order numbers run in sequence: ABH-00001, ABH-00002, and so on. |

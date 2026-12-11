@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
-import { buildWhatsAppUrl, formatLkr } from '../../lib/whatsapp';
+import { buildWhatsAppUrl, formatLkr, formatPhoneDisplay, phoneHref } from '../../lib/whatsapp';
 import { CartDrawer } from '../cart/CartDrawer';
 import { SafeImage } from '../ui/SafeImage';
 import { useScrollReveal } from '../../lib/useScrollReveal';
@@ -473,7 +473,13 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                 Contact & Ordering
               </h3>
               <ul className="space-y-2.5 text-sm text-white/80">
-                <li>Phone: {settings?.phoneNumber || '077 006 2303'}</li>
+                <li>WhatsApp: {formatPhoneDisplay(settings?.whatsappNumber) || '077 006 2303'}</li>
+                <li>
+                  Call:{' '}
+                  <a href={phoneHref(settings?.phoneNumber || '0770062303')} className="hover:text-white transition-colors">
+                    {formatPhoneDisplay(settings?.phoneNumber) || '077 006 2303'}
+                  </a>
+                </li>
                 <li>Email: {settings?.email || 'abheeproducts@gmail.com'}</li>
                 <li className="text-white/65 leading-relaxed">
                   {settings?.businessAddress || 'No.72, Sri Rathanapala Mawatha, Waliweriya, Matara.'}

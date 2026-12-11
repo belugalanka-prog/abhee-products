@@ -164,3 +164,35 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* ---------- Phones and tablets ---------- */
+/* iPhone zooms the page when a field's text is under 16px; keep it at 16px on small screens. */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Larger invisible touch area for small controls (slider dots, pack-size chips). */
+@media (pointer: coarse) {
+  .abhee-tap {
+    position: relative;
+  }
+  .abhee-tap::after {
+    content: '';
+    position: absolute;
+    inset: -8px -3px;
+  }
+  footer li > a {
+    display: inline-block;
+    padding-block: 3px;
+  }
+}
+
+html {
+  -webkit-tap-highlight-color: rgba(207, 15, 15, 0.12);
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}

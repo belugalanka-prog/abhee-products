@@ -33,6 +33,7 @@ function mapOrder(r: Row, items: Row[], courier: Row | null, whatsappNumber: str
     clientRequestId: r.client_request_id ?? undefined,
     customerName: r.customer_name,
     customerPhone: r.customer_phone,
+    customerCallPhone: r.customer_call_phone ?? '',
     customerEmail: r.customer_email ?? '',
     deliveryAddress: r.delivery_address,
     city: r.city,
@@ -61,6 +62,7 @@ function mapOrder(r: Row, items: Row[], courier: Row | null, whatsappNumber: str
       unitPriceLkr: Number(i.unit_price_lkr),
       quantity: Number(i.quantity),
       lineTotalLkr: Number(i.line_total_lkr),
+      weightGrams: i.weight_grams != null ? Number(i.weight_grams) : null,
     })),
     courier: c,
   };
@@ -70,7 +72,11 @@ async function hydrate(rows: Row[]): Promise<Order[]> {
   if (rows.length === 0) return [];
   const ids = rows.map((r) => r.id);
   const [items, couriers, settings] = await Promise.all([
-    query(`select * from order_items where order_id = any($1::uuid[]) order by created_at, id`, [ids]),
+    query(
+      `select i.*, v.weight_grams from order_items i left join product_variants v on v.id = i.variant_id
+        where i.order_id = any($1::uuid[]) order by i.created_at, i.id`,
+      [ids]
+    ),
     query(`select * from courier_details where order_id = any($1::uuid[])`, [ids]),
     getSettings(),
   ]);
@@ -82,6 +88,15 @@ async function hydrate(rows: Row[]): Promise<Order[]> {
       settings.whatsappNumber
     )
   );
+}
+
+/** Several orders at once, in the order the ids were given (used to print delivery labels). */
+export async function getOrdersByIds(ids: string[]): Promise<Order[]> {
+  if (!ids.length) return [];
+  const rows = await query(`select * from orders where id = any($1::uuid[])`, [ids]);
+  const orders = await hydrate(rows);
+  const byId = new Map(orders.map((o) => [o.id, o]));
+  return ids.map((id) => byId.get(id)).filter((o): o is Order => Boolean(o));
 }
 
 export async function getOrder(id: string): Promise<OrderDetail | null> {
@@ -106,6 +121,7 @@ export interface PlaceOrderInput {
   clientRequestId?: string;
   customerName: string;
   customerPhone: string;
+  customerCallPhone?: string;
   customerEmail?: string;
   deliveryAddress: string;
   city: string;
@@ -132,6 +148,10 @@ export async function placeOrder(input: PlaceOrderInput): Promise<{ order: Order
     [input.clientRequestId || null, JSON.stringify(customer), JSON.stringify(input.items)]
   );
   const orderId = result!.r.order_id;
+  // Stored after the atomic insert so the existing place_order function keeps working unchanged.
+  if (!result!.r.duplicate && input.customerCallPhone?.trim()) {
+    await query(`update orders set customer_call_phone = $2 where id = $1`, [orderId, input.customerCallPhone.trim()]);
+  }
   let order = await getOrder(orderId);
   if (!order) throw new Error('Order was created but could not be loaded.');
 
@@ -142,6 +162,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<{ order: Order
       orderNumber: order.orderNumber,
       customerName: order.customerName,
       customerPhone: order.customerPhone,
+      customerCallPhone: order.customerCallPhone,
       deliveryAddress: order.deliveryAddress,
       city: order.city,
       district: order.district,
@@ -190,7 +211,7 @@ function buildOrderWhere(f: Omit<OrderListFilter, 'page' | 'pageSize'>): { sql: 
     params.push(`%${f.q.replace(/[%_\\]/g, (m) => '\\' + m)}%`);
     const n = params.length;
     where.push(
-      `(order_number ilike $${n} or customer_name ilike $${n} or customer_phone ilike $${n} or city ilike $${n} or district ilike $${n})`
+      `(order_number ilike $${n} or customer_name ilike $${n} or customer_phone ilike $${n} or customer_call_phone ilike $${n} or city ilike $${n} or district ilike $${n})`
     );
   }
   if (f.from) {
@@ -224,12 +245,12 @@ export async function exportOrdersCsv(f: Omit<OrderListFilter, 'page' | 'pageSiz
     return `"${s.replace(/"/g, '""')}"`;
   };
   const header = [
-    'Order', 'Date', 'Status', 'Payment', 'Customer', 'Phone', 'Address', 'City', 'District', 'Postal code',
+    'Order', 'Date', 'Status', 'Payment', 'Customer', 'WhatsApp', 'Call', 'Address', 'City', 'District', 'Postal code',
     'Items', 'Subtotal (LKR)', 'Delivery (LKR)', 'Total (LKR)', 'Courier', 'Tracking', 'Delivery status',
   ];
   const lines = orders.map((o) =>
     [
-      o.orderNumber, o.createdAt, o.status, o.paymentStatus, o.customerName, o.customerPhone, o.deliveryAddress,
+      o.orderNumber, o.createdAt, o.status, o.paymentStatus, o.customerName, o.customerPhone, o.customerCallPhone, o.deliveryAddress,
       o.city, o.district, o.postalCode,
       o.items.map((i) => `${i.quantity} x ${i.productName} (${i.variantLabel})`).join('; '),
       o.subtotalLkr, o.deliveryChargeLkr, o.totalLkr, o.courier.courierCompany, o.courier.trackingNumber,

@@ -102,6 +102,8 @@ export interface OrderItem {
   unitPriceLkr: number;
   quantity: number;
   lineTotalLkr: number;
+  /** Pack weight from the product size, when it still exists. */
+  weightGrams?: number | null;
 }
 
 export interface CourierDetails {
@@ -120,6 +122,8 @@ export interface Order {
   clientRequestId?: string;
   customerName: string;
   customerPhone: string;
+  /** Second number the courier can call. Older orders may not have one. */
+  customerCallPhone: string;
   customerEmail?: string;
   deliveryAddress: string;
   city: string;
@@ -181,6 +185,8 @@ export interface ContactInquiry {
 export interface CheckoutFormInput {
   customerName: string;
   customerPhone: string;
+  /** Required at checkout: a different number the courier can call. */
+  customerCallPhone?: string;
   customerEmail?: string;
   deliveryAddress: string;
   city: string;

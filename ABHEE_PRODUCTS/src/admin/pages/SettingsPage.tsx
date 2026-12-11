@@ -74,7 +74,8 @@ export function SettingsPage() {
         <Card title="Ordering">
           <div className="space-y-4">
             <Toggle label="Accept online orders" description="Turn off for holidays. Customers will be asked to message you on WhatsApp instead." checked={d.ordersEnabled} onChange={(v) => set('ordersEnabled', v)} />
-            {text('whatsappNumber', 'WhatsApp number', { hint: 'With country code, no + or spaces. Orders are sent here, e.g. 94770062303.', required: true })}
+            {text('whatsappNumber', 'WhatsApp number', { hint: 'With country code, no + or spaces. Orders are sent here and it is printed on labels, e.g. 94770062303.', required: true })}
+            {text('phoneNumber', 'Call number', { hint: 'A second number customers can phone. Shown on the site and on package labels, e.g. 0770062303.', required: true })}
             <div className="grid gap-4 sm:grid-cols-2">
               {text('deliveryChargeLkr', 'Delivery charge (Rs.)', { type: 'number', hint: '0 = "to be confirmed" on WhatsApp.' })}
               {text('freeDeliveryThresholdLkr', 'Free delivery from (Rs.)', { type: 'number', hint: 'Leave empty for none.' })}
@@ -86,7 +87,6 @@ export function SettingsPage() {
           <div className="space-y-4">
             {text('brandName', 'Store name', { required: true })}
             {text('email', 'Store email', { type: 'email', required: true })}
-            {text('phoneNumber', 'Phone number')}
             {text('businessAddress', 'Address', { rows: 2 })}
             {text('logoUrl', 'Logo link')}
           </div>

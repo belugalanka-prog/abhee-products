@@ -26,6 +26,7 @@ export function CheckoutPage() {
   const [form, setForm] = useState<CheckoutFormInput>({
     customerName: '',
     customerPhone: '',
+    customerCallPhone: '',
     deliveryAddress: '',
     city: '',
     district: 'Colombo',
@@ -81,6 +82,7 @@ export function CheckoutPage() {
           clientRequestId,
           customerName: form.customerName.trim(),
           customerPhone: form.customerPhone.trim(),
+          customerCallPhone: form.customerCallPhone?.trim() ?? '',
           deliveryAddress: form.deliveryAddress.trim(),
           city: form.city.trim(),
           district: form.district.trim(),
@@ -199,7 +201,10 @@ export function CheckoutPage() {
                   Delivery Details
                 </h2>
                 <p className="font-heading font-bold text-[#181210]">{savedOrder.customerName}</p>
-                <p className="text-[#574942]">{savedOrder.customerPhone}</p>
+                <p className="text-[#574942]">
+                  WhatsApp: {savedOrder.customerPhone}
+                  {savedOrder.customerCallPhone ? ` · Call: ${savedOrder.customerCallPhone}` : ''}
+                </p>
                 <p className="text-[#574942] mt-1">
                   {savedOrder.deliveryAddress}, {savedOrder.city}, {savedOrder.district}
                   {savedOrder.postalCode ? ` ${savedOrder.postalCode}` : ''}
@@ -329,7 +334,7 @@ export function CheckoutPage() {
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div>
+              <div className="sm:col-span-2">
                 <label htmlFor="checkout-name" className="block font-heading text-xs font-bold uppercase tracking-wider text-[#181210] mb-1.5">
                   Full Name *
                 </label>
@@ -366,6 +371,28 @@ export function CheckoutPage() {
                 />
                 {fieldErrors.customerPhone && (
                   <p className="mt-1 text-xs text-[#CF0F0F] font-semibold">{fieldErrors.customerPhone}</p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="checkout-call-phone" className="block font-heading text-xs font-bold uppercase tracking-wider text-[#181210] mb-1.5">
+                  Second Number (for calls) *
+                </label>
+                <input
+                  id="checkout-call-phone"
+                  type="tel"
+                  required
+                  value={form.customerCallPhone ?? ''}
+                  onChange={(e) => updateField('customerCallPhone', e.target.value)}
+                  placeholder="e.g. 071 234 5678"
+                  className={`w-full px-4 py-3 rounded-xl border text-sm focus:outline-none ${
+                    fieldErrors.customerCallPhone ? 'border-[#CF0F0F] bg-[#FEF2F2]/40' : 'border-[#181210]/18 focus:border-[#CF0F0F]'
+                  }`}
+                />
+                {fieldErrors.customerCallPhone ? (
+                  <p className="mt-1 text-xs text-[#CF0F0F] font-semibold">{fieldErrors.customerCallPhone}</p>
+                ) : (
+                  <p className="mt-1 text-xs text-[#6B5B53]">The courier calls this number if WhatsApp doesn't answer.</p>
                 )}
               </div>
             </div>

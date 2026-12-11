@@ -122,3 +122,28 @@ test('WhatsApp message says Free when the order qualifies', () => {
   assert.match(msg, /Delivery: Free/);
   assert.match(msg, /Total: Rs\. 6,000\n/);
 });
+
+test('phone numbers are shown in local format and dial with country code', async () => {
+  const { formatPhoneDisplay, phoneHref } = await import('./whatsapp');
+  assert.equal(formatPhoneDisplay('94770062303'), '077 006 2303');
+  assert.equal(formatPhoneDisplay('0412 345 678'), '041 234 5678');
+  assert.equal(phoneHref('077 006 2303'), 'tel:+94770062303');
+});
+
+test('checkout asks for a second, different number to call', () => {
+  const base = { customerName: 'Nimal Perera', customerPhone: '077 123 4567', deliveryAddress: '12 Galle Road', city: 'Matara', district: 'Matara' };
+  assert.equal(validateCheckoutInput({ ...base, customerCallPhone: '' }).errors.customerCallPhone !== undefined, true);
+  assert.equal(validateCheckoutInput({ ...base, customerCallPhone: '94771234567' }).errors.customerCallPhone !== undefined, true);
+  assert.equal(validateCheckoutInput({ ...base, customerCallPhone: '041 222 3344' }).valid, true);
+  // Older callers that don't send the field still validate as before.
+  assert.equal(validateCheckoutInput(base).valid, true);
+});
+
+test('order message lists both customer numbers', () => {
+  const msg = buildWhatsAppOrderMessage({
+    brandName: 'ABHEE', orderNumber: 'ABH-00001', customerName: 'Nimal', customerPhone: '0771234567', customerCallPhone: '0412223344',
+    deliveryAddress: '12 Galle Road', city: 'Matara', district: 'Matara', items: [], subtotalLkr: 0, deliveryChargeLkr: 0,
+  });
+  assert.match(msg, /WhatsApp: 0771234567/);
+  assert.match(msg, /Call: 0412223344/);
+});

@@ -56,6 +56,7 @@ const orderSchema = z.object({
   clientRequestId: z.string().trim().min(8).max(120).optional(),
   customerName: z.string().trim().min(2, 'Enter your full name.').max(120),
   customerPhone: phone,
+  customerCallPhone: z.string({ error: 'Enter a second number we can call.' }).pipe(phone),
   customerEmail: z.string().trim().email('Enter a valid email or leave it empty.').max(160).optional().or(z.literal('')),
   deliveryAddress: z.string().trim().min(5, 'Enter your full delivery address.').max(300),
   city: z.string().trim().min(2, 'Enter your city.').max(80),

@@ -259,7 +259,7 @@ export function HomePage() {
                       aria-selected={idx === slideIdx}
                       aria-label={`Show slide ${idx + 1}`}
                       onClick={() => setSlideIdx(idx)}
-                      className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+                      className={`abhee-tap h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
                         idx === slideIdx ? 'w-9 bg-[#FFE52A]' : 'w-2.5 bg-white/45 hover:bg-white/75'
                       }`}
                     />

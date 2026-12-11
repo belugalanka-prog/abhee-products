@@ -6,7 +6,7 @@ The storefront is a React app. The server is an Express API that runs as a Verce
 - **Admin panel:** `/control-panel` (`/admin` redirects there)
 
 ## What's inside
-   
+
 | Area | How it works |
 | --- | --- |
 | Orders | Each order is created inside a single database transaction. Prices come from the database, never from the browser. Stock is locked and deducted in the same step, so two people can't buy the last pack. Pressing submit twice can't create two orders. Order numbers run in sequence: ABH-00001, ABH-00002, and so on. |
@@ -16,6 +16,9 @@ The storefront is a React app. The server is an Express API that runs as a Verce
 | Admin accounts | Each person signs in with their own email and password. Owners can do everything. Staff can work on orders, products and messages. |
 | Admin security | Passwords are hashed with scrypt. Sessions use HttpOnly SameSite=Strict cookies and are stored server-side, so they can be signed out. Cross-site requests are blocked. Sign-in locks for 15 minutes after repeated failed attempts. Temporary passwords must be changed at first sign-in. |
 | Admin panel | Dashboard (sales, low stock, latest orders), orders (search, filters, CSV export, status, courier, payment, private notes, print), products (sizes, prices, stock, several photos), categories, contact messages, store settings, team, and your account (password, signed-in devices). |
+| Package labels | Print labels for each pack: 1/8 of A4 (8 per sheet), 1/16, 1/4, sticker sizes or any custom size. Shows logo, product, net weight, price, ingredients, batch, packed and best-before dates, maker's address, the WhatsApp and call numbers, email, website, registration number and a reorder QR code. Each field can be switched on or off. |
+| Costing & pricing | Record ingredients and every purchase (the newest purchase sets the cost). Build a batch recipe such as "3 kg curry powder" with ingredient quantities, wastage, labour, mill/electricity and other costs. It shows the batch cost, cost per kg and per pack (with packaging), and a suggested price from your markup or margin %, rounded up. Owners can apply the prices to the shop in one click. |
+| Profit & expenses | Record rent, electricity, wages, transport and other costs. Each month shows product sales from confirmed orders, ingredient purchases, expenses and profit, plus a 12-month history. |
 | Emails | Optional. With Resend set up, every new order and contact message is emailed to `abheeproducts@gmail.com`. |
 | Database security | Row Level Security is on for every table, with no public access. Only the server can read or write, using its own credentials. |
 
@@ -26,6 +29,8 @@ The storefront is a React app. The server is an Express API that runs as a Verce
 1. Go to https://supabase.com → **New project**. Pick a region close to Sri Lanka (e.g. Mumbai), and save the database password somewhere safe.
 2. Open **SQL Editor → New query**, paste all of [`supabase/schema.sql`](supabase/schema.sql), and press **Run**.
 3. Open a new query, paste all of [`supabase/seed.sql`](supabase/seed.sql), and press **Run**. This loads the starter categories and products. You can edit them later in the admin panel.
+
+> **Already set up before December 2026?** Run [`supabase/upgrade-v5.sql`](supabase/upgrade-v5.sql) once in the SQL Editor to add the labels, costing, expenses and second-customer-number changes. It is safe to run again.
 
 ### 2. Add environment variables in Vercel
 

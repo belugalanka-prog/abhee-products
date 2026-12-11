@@ -43,9 +43,9 @@ export function Card({ children, className = '', title, actions }: { children: R
   return (
     <section className={`bg-white rounded-2xl border border-abhee-line ${className}`}>
       {(title || actions) && (
-        <header className="flex items-center justify-between gap-3 px-5 pt-4 pb-3 border-b border-abhee-line">
+        <header className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-3 border-b border-abhee-line">
           {title && <h2 className="font-heading text-base font-extrabold text-abhee-ink">{title}</h2>}
-          {actions && <div className="flex items-center gap-2">{actions}</div>}
+          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </header>
       )}
       <div className="p-5">{children}</div>

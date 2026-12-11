@@ -112,7 +112,7 @@ export function ProductCard({ product }: ProductCardProps) {
                 type="button"
                 disabled={disabled}
                 onClick={() => setSelectedVariantId(variant.id)}
-                className={`px-2.5 py-1 text-xs font-heading font-semibold rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`abhee-tap px-2.5 py-1 text-xs font-heading font-semibold rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'bg-[#181210] text-[#FFE52A] border-[#181210]'
                     : disabled

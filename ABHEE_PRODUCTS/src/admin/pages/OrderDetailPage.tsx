@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, MessageCircle, Phone, Printer } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, MessageCircle, Phone, Printer, Tag } from 'lucide-react';
 import type { DeliveryStatus, Order, OrderStatus, PaymentStatus } from '../../types/store';
 import { sanitizeWhatsAppNumber } from '../../lib/whatsapp';
 import { api, errorMessage } from '../api';
@@ -14,6 +14,7 @@ type OrderDetail = Order & {
 
 export function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { data, setData, error, loading } = useApi<{ order: OrderDetail }>(`/orders/${id}`);
   const [flash, setFlash] = useFlash();
   const [actionError, setActionError] = useState<string | null>(null);
@@ -60,6 +61,9 @@ export function OrderDetailPage() {
         description={`Placed ${formatDateTime(order.createdAt)}`}
         actions={
           <>
+            <Button variant="secondary" icon={<Tag className="w-4 h-4" />} onClick={() => navigate(`/delivery-labels?ids=${order.id}`)} className="print:hidden">
+              Delivery label
+            </Button>
             <Button variant="secondary" icon={<Printer className="w-4 h-4" />} onClick={() => window.print()} className="print:hidden">
               Print
             </Button>
@@ -144,7 +148,8 @@ export function OrderDetailPage() {
         <div className="space-y-6">
           <Card title="Customer">
             <p className="font-heading font-extrabold">{order.customerName}</p>
-            <p className="text-sm">{order.customerPhone}</p>
+            <p className="text-sm">WhatsApp: {order.customerPhone}</p>
+            {order.customerCallPhone && <p className="text-sm">Call: {order.customerCallPhone}</p>}
             {order.customerEmail && <p className="text-sm break-all">{order.customerEmail}</p>}
             <div className="flex flex-wrap gap-2 mt-3 print:hidden">
               {customerWa && (
@@ -157,7 +162,7 @@ export function OrderDetailPage() {
                   <MessageCircle className="w-4 h-4" /> WhatsApp
                 </a>
               )}
-              <a href={`tel:${order.customerPhone.replace(/\s/g, '')}`} className="inline-flex items-center gap-1.5 h-8 px-3 rounded-xl bg-white border border-abhee-ink/15 font-heading text-xs font-bold">
+              <a href={`tel:${(order.customerCallPhone || order.customerPhone).replace(/\s/g, '')}`} className="inline-flex items-center gap-1.5 h-8 px-3 rounded-xl bg-white border border-abhee-ink/15 font-heading text-xs font-bold">
                 <Phone className="w-4 h-4" /> Call
               </a>
             </div>

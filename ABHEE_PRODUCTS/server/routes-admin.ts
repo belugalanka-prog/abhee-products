@@ -10,8 +10,9 @@ import { getSettings, listCategories, listProducts, mapSettings } from './catalo
 import { isDbConfigured, query, queryOne } from './db';
 import { isEmailConfigured } from './email';
 import { ah, HttpError, parseBody, rateLimit } from './http';
+import { businessRouter } from './routes-business';
 import {
-  dashboard, exportOrdersCsv, getOrder, listOrders, setOrderStatus, setPaymentStatus, updateCourier, updateInternalNotes,
+  dashboard, exportOrdersCsv, getOrder, getOrdersByIds, listOrders, setOrderStatus, setPaymentStatus, updateCourier, updateInternalNotes,
 } from './orders';
 
 export const adminRouter = Router();
@@ -131,6 +132,14 @@ adminRouter.get('/orders/export.csv', staff, ah(async (req, res) => {
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="abhee-orders-${new Date().toISOString().slice(0, 10)}.csv"`);
   res.send(csv);
+}));
+
+adminRouter.get('/orders/by-ids', staff, ah(async (req, res) => {
+  const ids = String(req.query.ids ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (!ids.length || ids.length > 100 || ids.some((i) => !uuid.safeParse(i).success)) {
+    throw new HttpError(400, 'Pick between 1 and 100 orders.');
+  }
+  res.json({ orders: await getOrdersByIds(Array.from(new Set(ids))) });
 }));
 
 adminRouter.get('/orders/:id', staff, ah(async (req, res) => {
@@ -400,7 +409,7 @@ const settingsSchema = z.object({
   brandName: z.string().trim().min(2).max(120),
   logoUrl: z.string().trim().max(600),
   whatsappNumber: z.string().trim().max(30).refine((v) => v.replace(/\D/g, '').length >= 9, 'Enter the WhatsApp number with country code, e.g. 94770062303.'),
-  phoneNumber: z.string().trim().max(40),
+  phoneNumber: z.string().trim().max(40).refine((v) => v.replace(/\D/g, '').length >= 9, 'Enter the phone number customers can call, e.g. 0770062303.'),
   email: z.string().trim().email('Enter a valid email.').max(160),
   businessAddress: z.string().trim().max(300),
   deliveryChargeLkr: money,
@@ -539,3 +548,6 @@ adminRouter.post('/uploads', staff, rateLimit('upload', 30, 60_000), ah(async (r
   const { data } = sb.storage.from('product-images').getPublicUrl(path);
   res.status(201).json({ url: data.publicUrl });
 }));
+
+// Costing, expenses, business summary and package labels.
+adminRouter.use(businessRouter);

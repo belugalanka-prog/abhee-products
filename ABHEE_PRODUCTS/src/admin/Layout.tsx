@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { ExternalLink, FolderTree, LayoutDashboard, LogOut, Mail, Menu, Package, Settings, ShoppingBag, UserCircle, Users, X } from 'lucide-react';
+import { Calculator, ExternalLink, FolderTree, LayoutDashboard, LogOut, Mail, Menu, Package, Printer, Settings, ShoppingBag, Truck, UserCircle, Users, Wallet, Wheat, X } from 'lucide-react';
 import { useAuth } from './auth';
 
 const LOGO = '/assets/aistudio/logo-01_23ab6ee5.png';
@@ -11,15 +11,20 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
   useEffect(() => setOpen(false), [location.pathname]);
 
-  const links = [
+  const links: { to: string; label: string; icon: typeof Mail; end?: boolean; section?: string }[] = [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
     { to: '/orders', label: 'Orders', icon: ShoppingBag },
     { to: '/products', label: 'Products', icon: Package },
     { to: '/categories', label: 'Categories', icon: FolderTree },
     { to: '/messages', label: 'Messages', icon: Mail },
+    { to: '/delivery-labels', label: 'Delivery labels', icon: Truck, section: 'Business' },
+    { to: '/labels', label: 'Product labels', icon: Printer },
+    { to: '/ingredients', label: 'Ingredients', icon: Wheat },
+    { to: '/costing', label: 'Costing & pricing', icon: Calculator },
+    { to: '/expenses', label: 'Profit & expenses', icon: Wallet },
     ...(admin?.role === 'owner'
       ? [
-          { to: '/settings', label: 'Store settings', icon: Settings },
+          { to: '/settings', label: 'Store settings', icon: Settings, section: 'Admin' },
           { to: '/team', label: 'Team', icon: Users },
         ]
       : []),
@@ -28,9 +33,10 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
   const nav = (
     <nav aria-label="Admin" className="flex flex-col gap-1">
-      {links.map(({ to, label, icon: Icon, end }) => (
+      {links.map(({ to, label, icon: Icon, end, section }) => (
+        <div key={to} className="contents">
+        {section && <p className="px-3 pt-4 pb-1 font-heading text-[10px] font-bold uppercase tracking-[0.16em] text-abhee-muted">{section}</p>}
         <NavLink
-          key={to}
           to={to}
           end={end}
           className={({ isActive }) =>
@@ -42,6 +48,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           <Icon className="w-4 h-4" aria-hidden="true" />
           {label}
         </NavLink>
+        </div>
       ))}
     </nav>
   );
@@ -96,7 +103,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         <div className="flex-1">{nav}</div>
         {footer}
       </aside>
-      <main id="main" className="flex-1 min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-8 max-w-7xl">
+      <main id="main" className="flex-1 min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-8 max-w-7xl print:p-0 print:max-w-none">
         {children}
       </main>
     </div>

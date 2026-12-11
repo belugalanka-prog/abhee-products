@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Download, Search } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Download, Printer, Search } from 'lucide-react';
 import type { Order } from '../../types/store';
 import { formatDateTime, formatLkr, ORDER_STATUS, PAYMENT_STATUS } from '../format';
 import { useApi } from '../hooks';
-import { Alert, Badge, Card, EmptyState, PageHeader, Pagination, Spinner, TextInput } from '../ui';
+import { Alert, Badge, Button, Card, EmptyState, PageHeader, Pagination, Spinner, TextInput } from '../ui';
 
 const FILTERS = [
   { value: 'all', label: 'All' },
@@ -25,6 +25,8 @@ export function OrdersPage() {
   const from = params.get('from') || '';
   const to = params.get('to') || '';
   const [q, setQ] = useState(params.get('q') || '');
+  const [selected, setSelected] = useState<string[]>([]);
+  const navigate = useNavigate();
 
   // Search as you type, but wait for a short pause.
   useEffect(() => {
@@ -61,12 +63,23 @@ export function OrdersPage() {
         title="Orders"
         description="Every order placed on the website. Open one to confirm it, update delivery or mark it paid."
         actions={
+          <>
+          <Button
+            variant={selected.length ? 'primary' : 'secondary'}
+            icon={<Printer className="w-4 h-4" />}
+            disabled={!selected.length}
+            title={selected.length ? undefined : 'Tick the orders you want to print'}
+            onClick={() => navigate(`/delivery-labels?ids=${selected.join(',')}`)}
+          >
+            Delivery labels{selected.length ? ` (${selected.length})` : ''}
+          </Button>
           <a
             href={exportHref}
             className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-white border border-abhee-ink/15 font-heading text-sm font-bold hover:border-abhee-ink/40"
           >
             <Download className="w-4 h-4" /> Export CSV
           </a>
+          </>
         }
       />
 
@@ -120,7 +133,22 @@ export function OrdersPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wider text-abhee-muted border-b border-abhee-line">
-                  <th className="px-5 py-2 font-bold">Order</th>
+                  <th className="pl-5 py-2 w-8">
+                    <input
+                      type="checkbox"
+                      aria-label="Select all orders on this page"
+                      className="w-4 h-4 accent-abhee-red cursor-pointer"
+                      checked={data.orders.length > 0 && data.orders.every((o) => selected.includes(o.id))}
+                      onChange={(e) =>
+                        setSelected((s) =>
+                          e.target.checked
+                            ? Array.from(new Set([...s, ...data.orders.map((o) => o.id)]))
+                            : s.filter((id) => !data.orders.some((o) => o.id === id))
+                        )
+                      }
+                    />
+                  </th>
+                  <th className="px-3 py-2 font-bold">Order</th>
                   <th className="px-3 py-2 font-bold">Customer</th>
                   <th className="px-3 py-2 font-bold hidden md:table-cell">Placed</th>
                   <th className="px-3 py-2 font-bold">Status</th>
@@ -131,7 +159,16 @@ export function OrdersPage() {
               <tbody className="divide-y divide-abhee-line">
                 {data.orders.map((o) => (
                   <tr key={o.id} className="hover:bg-abhee-cream">
-                    <td className="px-5 py-3">
+                    <td className="pl-5 py-3">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select order ${o.orderNumber}`}
+                        className="w-4 h-4 accent-abhee-red cursor-pointer"
+                        checked={selected.includes(o.id)}
+                        onChange={(e) => setSelected((s) => (e.target.checked ? [...s, o.id] : s.filter((id) => id !== o.id)))}
+                      />
+                    </td>
+                    <td className="px-3 py-3">
                       <Link to={`/orders/${o.id}`} className="font-heading font-extrabold text-abhee-red hover:underline">
                         {o.orderNumber}
                       </Link>
@@ -139,7 +176,8 @@ export function OrdersPage() {
                     <td className="px-3 py-3">
                       <span className="font-semibold">{o.customerName}</span>
                       <span className="block text-xs text-abhee-muted">
-                        {o.customerPhone} · {o.city}
+                        {o.customerPhone}
+                        {o.customerCallPhone ? ` / ${o.customerCallPhone}` : ''} · {o.city}
                       </span>
                     </td>
                     <td className="px-3 py-3 hidden md:table-cell text-abhee-muted whitespace-nowrap">{formatDateTime(o.createdAt)}</td>

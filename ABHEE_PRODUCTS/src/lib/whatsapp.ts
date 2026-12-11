@@ -65,6 +65,7 @@ export interface WhatsAppOrderPayload {
   orderNumber: string;
   customerName: string;
   customerPhone: string;
+  customerCallPhone?: string;
   deliveryAddress: string;
   city: string;
   district: string;
@@ -110,7 +111,8 @@ export function buildWhatsAppOrderMessage(payload: WhatsAppOrderPayload): string
     'CUSTOMER DETAILS',
     '',
     `Name: ${payload.customerName.trim()}`,
-    `Phone: ${payload.customerPhone.trim()}`,
+    `WhatsApp: ${payload.customerPhone.trim()}`,
+    ...(payload.customerCallPhone?.trim() ? [`Call: ${payload.customerCallPhone.trim()}`] : []),
     `Address: ${payload.deliveryAddress.trim()}`,
     `City: ${payload.city.trim()}`,
     `District: ${payload.district.trim()}${postalLine}`,
@@ -156,6 +158,16 @@ export function validateCheckoutInput(input: CheckoutFormInput): CheckoutValidat
   const phoneDigits = rawPhone.replace(/\D+/g, '');
   if (!rawPhone || phoneDigits.length < 9 || phoneDigits.length > 15) {
     errors.customerPhone = 'Please enter a valid mobile number (e.g. 077 123 4567).';
+  }
+
+  if (input.customerCallPhone !== undefined) {
+    const rawCall = input.customerCallPhone.trim();
+    const callDigits = rawCall.replace(/\D+/g, '');
+    if (!rawCall || callDigits.length < 9 || callDigits.length > 15) {
+      errors.customerCallPhone = 'Please enter a second number we can call (e.g. 071 234 5678).';
+    } else if (!errors.customerPhone && sanitizeWhatsAppNumber(rawCall) === sanitizeWhatsAppNumber(rawPhone)) {
+      errors.customerCallPhone = 'Please give a different number from your WhatsApp number, so the courier can still reach you.';
+    }
   }
 
   const address = input.deliveryAddress?.trim() ?? '';
@@ -220,4 +232,24 @@ export function deliveryQuote(
     label: free ? 'Free' : fee > 0 ? formatLkr(fee) : settings?.deliveryNote || fallbackNote,
     total: known ? formatLkr(subtotalLkr + fee) : `${formatLkr(subtotalLkr)} + delivery`,
   };
+}
+
+/** Readable Sri Lankan number: "077 006 2303" (local) for display on the site and labels. */
+export function formatPhoneDisplay(raw: string | null | undefined): string {
+  if (!raw) return '';
+  const digits = raw.replace(/\D+/g, '');
+  let local = digits;
+  if (digits.length === 11 && digits.startsWith('94')) local = `0${digits.slice(2)}`;
+  else if (digits.length === 9) local = `0${digits}`;
+  if (local.length === 10 && local.startsWith('0')) return `${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`;
+  return raw.trim();
+}
+
+/** tel: link target for a Sri Lankan number. */
+export function phoneHref(raw: string | null | undefined): string {
+  const digits = (raw ?? '').replace(/\D+/g, '');
+  if (!digits) return '';
+  if (digits.length === 10 && digits.startsWith('0')) return `tel:+94${digits.slice(1)}`;
+  if (digits.length === 11 && digits.startsWith('94')) return `tel:+${digits}`;
+  return `tel:${digits}`;
 }

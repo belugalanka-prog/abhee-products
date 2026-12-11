@@ -11,7 +11,7 @@ import { useEffect, type RefObject } from 'react';
  * removed again once the entrance finishes so the element's own hover
  * transitions keep working.
  *
- * Opt out for a subtree with `data-no-reveal`. Nothing runs when the visitor
+ * Forms never animate. Opt out for any other subtree with `data-no-reveal`. Nothing runs when the visitor
  * prefers reduced motion.
  */
 const CANDIDATES = [
@@ -54,17 +54,17 @@ export function useScrollReveal(containerRef: RefObject<HTMLElement | null>, rou
           timers.add(t);
         }
       },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.12 }
+      { rootMargin: '0px 0px -6% 0px', threshold: 0.05 }
     );
 
     const tag = () => {
       const fold = window.innerHeight * 0.92;
       const found = root.querySelectorAll<HTMLElement>(CANDIDATES);
       found.forEach((el) => {
-        if (el.hasAttribute(DONE) || el.closest('[data-no-reveal]')) return;
+        if (el.hasAttribute(DONE) || el.closest('[data-no-reveal], form')) return;
+        el.setAttribute(DONE, '');
         // Don't stack a reveal inside an element that is already revealing.
         if (el.parentElement?.closest('.abhee-reveal')) return;
-        el.setAttribute(DONE, '');
         if (el.getBoundingClientRect().top < fold) return;
 
         const parent = el.parentElement;

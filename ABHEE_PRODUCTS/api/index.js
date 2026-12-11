@@ -701,9 +701,9 @@ var require_statuses = __commonJS({
       if (typeof code !== "string") {
         throw new TypeError("code must be a number or string");
       }
-      var n = parseInt(code, 10);
-      if (!isNaN(n)) {
-        return getStatusMessage(n);
+      var n2 = parseInt(code, 10);
+      if (!isNaN(n2)) {
+        return getStatusMessage(n2);
       }
       return getStatusCode(code);
     }
@@ -964,7 +964,7 @@ var require_ms = __commonJS({
       if (!match) {
         return;
       }
-      var n = parseFloat(match[1]);
+      var n2 = parseFloat(match[1]);
       var type = (match[2] || "ms").toLowerCase();
       switch (type) {
         case "years":
@@ -972,35 +972,35 @@ var require_ms = __commonJS({
         case "yrs":
         case "yr":
         case "y":
-          return n * y;
+          return n2 * y;
         case "days":
         case "day":
         case "d":
-          return n * d;
+          return n2 * d;
         case "hours":
         case "hour":
         case "hrs":
         case "hr":
         case "h":
-          return n * h;
+          return n2 * h;
         case "minutes":
         case "minute":
         case "mins":
         case "min":
         case "m":
-          return n * m;
+          return n2 * m;
         case "seconds":
         case "second":
         case "secs":
         case "sec":
         case "s":
-          return n * s;
+          return n2 * s;
         case "milliseconds":
         case "millisecond":
         case "msecs":
         case "msec":
         case "ms":
-          return n;
+          return n2;
         default:
           return void 0;
       }
@@ -1023,14 +1023,14 @@ var require_ms = __commonJS({
     function fmtLong(ms) {
       return plural2(ms, d, "day") || plural2(ms, h, "hour") || plural2(ms, m, "minute") || plural2(ms, s, "second") || ms + " ms";
     }
-    function plural2(ms, n, name) {
-      if (ms < n) {
+    function plural2(ms, n2, name) {
+      if (ms < n2) {
         return;
       }
-      if (ms < n * 1.5) {
-        return Math.floor(ms / n) + " " + name;
+      if (ms < n2 * 1.5) {
+        return Math.floor(ms / n2) + " " + name;
       }
-      return Math.ceil(ms / n) + " " + name + "s";
+      return Math.ceil(ms / n2) + " " + name + "s";
     }
   }
 });
@@ -14454,8 +14454,8 @@ var require_text = __commonJS({
     var debug = require_src()("body-parser:text");
     var read = require_read();
     var typeis = require_type_is();
-    module.exports = text;
-    function text(options) {
+    module.exports = text2;
+    function text2(options) {
       var opts = options || {};
       var defaultCharset = opts.defaultCharset || "utf-8";
       var inflate = opts.inflate !== false;
@@ -15217,18 +15217,18 @@ var require_object_inspect = __commonJS({
       return wrapQuotes(s, "single", opts);
     }
     function lowbyte(c) {
-      var n = c.charCodeAt(0);
+      var n2 = c.charCodeAt(0);
       var x = {
         8: "b",
         9: "t",
         10: "n",
         12: "f",
         13: "r"
-      }[n];
+      }[n2];
       if (x) {
         return "\\" + x;
       }
-      return "\\x" + (n < 16 ? "0" : "") + $toUpperCase.call(n.toString(16));
+      return "\\x" + (n2 < 16 ? "0" : "") + $toUpperCase.call(n2.toString(16));
     }
     function markBoxed(str) {
       return "Object(" + str + ")";
@@ -17754,14 +17754,14 @@ var require_parse = __commonJS({
         }
         segments[segments.length] = parent;
       }
-      var n = key.length;
+      var n2 = key.length;
       var open2 = first;
       var collected = 0;
       while (open2 >= 0 && collected < options.depth) {
         var level = 1;
         var i = open2 + 1;
         var close = -1;
-        while (i < n && close < 0) {
+        while (i < n2 && close < 0) {
           var cu = key.charCodeAt(i);
           if (cu === 91) {
             level += 1;
@@ -19826,7 +19826,7 @@ var require_ms2 = __commonJS({
       if (!match) {
         return;
       }
-      var n = parseFloat(match[1]);
+      var n2 = parseFloat(match[1]);
       var type = (match[2] || "ms").toLowerCase();
       switch (type) {
         case "years":
@@ -19834,39 +19834,39 @@ var require_ms2 = __commonJS({
         case "yrs":
         case "yr":
         case "y":
-          return n * y;
+          return n2 * y;
         case "weeks":
         case "week":
         case "w":
-          return n * w;
+          return n2 * w;
         case "days":
         case "day":
         case "d":
-          return n * d;
+          return n2 * d;
         case "hours":
         case "hour":
         case "hrs":
         case "hr":
         case "h":
-          return n * h;
+          return n2 * h;
         case "minutes":
         case "minute":
         case "mins":
         case "min":
         case "m":
-          return n * m;
+          return n2 * m;
         case "seconds":
         case "second":
         case "secs":
         case "sec":
         case "s":
-          return n * s;
+          return n2 * s;
         case "milliseconds":
         case "millisecond":
         case "msecs":
         case "msec":
         case "ms":
-          return n;
+          return n2;
         default:
           return void 0;
       }
@@ -19903,9 +19903,9 @@ var require_ms2 = __commonJS({
       }
       return ms + " ms";
     }
-    function plural2(ms, msAbs, n, name) {
-      var isPlural = msAbs >= n * 1.5;
-      return Math.round(ms / n) + " " + name + (isPlural ? "s" : "");
+    function plural2(ms, msAbs, n2, name) {
+      var isPlural = msAbs >= n2 * 1.5;
+      return Math.round(ms / n2) + " " + name + (isPlural ? "s" : "");
     }
   }
 });
@@ -21523,7 +21523,7 @@ var require_application = __commonJS({
   "node_modules/express/lib/application.js"(exports, module) {
     "use strict";
     var finalhandler = require_finalhandler();
-    var Router3 = require_router();
+    var Router4 = require_router();
     var methods = require_methods();
     var middleware = require_init();
     var query2 = require_query();
@@ -21588,7 +21588,7 @@ var require_application = __commonJS({
     };
     app2.lazyrouter = function lazyrouter() {
       if (!this._router) {
-        this._router = new Router3({
+        this._router = new Router4({
           caseSensitive: this.enabled("case sensitive routing"),
           strict: this.enabled("strict routing")
         });
@@ -23461,7 +23461,7 @@ var require_express = __commonJS({
     var mixin = require_merge_descriptors();
     var proto = require_application();
     var Route = require_route();
-    var Router3 = require_router();
+    var Router4 = require_router();
     var req = require_request();
     var res = require_response();
     exports = module.exports = createApplication;
@@ -23484,7 +23484,7 @@ var require_express = __commonJS({
     exports.request = req;
     exports.response = res;
     exports.Route = Route;
-    exports.Router = Router3;
+    exports.Router = Router4;
     exports.json = bodyParser.json;
     exports.query = require_query();
     exports.raw = bodyParser.raw;
@@ -23558,8 +23558,8 @@ var require_main = __commonJS({
     function supportsAnsi() {
       return process.stdout.isTTY;
     }
-    function dim(text) {
-      return supportsAnsi() ? `\x1B[2m${text}\x1B[0m` : text;
+    function dim(text2) {
+      return supportsAnsi() ? `\x1B[2m${text2}\x1B[0m` : text2;
     }
     var LINE = /(?:^|^)\s*(?:export\s+)?([\w.-]+)(?:\s*=\s*?|:\s+?)(\s*'(?:\\'|[^'])*'|\s*"(?:\\"|[^"])*"|\s*`(?:\\`|[^`])*`|[^#\r\n]+)?\s*(?:#.*)?(?:$|$)/mg;
     function parse3(src) {
@@ -23980,7 +23980,7 @@ var require_postgres_date = __commonJS({
         year = bcYearToNegativeYear(year);
       }
       var month = parseInt(matches[2], 10) - 1;
-      var day = matches[3];
+      var day2 = matches[3];
       var hour = parseInt(matches[4], 10);
       var minute = parseInt(matches[5], 10);
       var second = parseInt(matches[6], 10);
@@ -23989,7 +23989,7 @@ var require_postgres_date = __commonJS({
       var date5;
       var offset = timeZoneOffset(isoDate);
       if (offset != null) {
-        date5 = new Date(Date.UTC(year, month, day, hour, minute, second, ms));
+        date5 = new Date(Date.UTC(year, month, day2, hour, minute, second, ms));
         if (is0To99(year)) {
           date5.setUTCFullYear(year);
         }
@@ -23997,7 +23997,7 @@ var require_postgres_date = __commonJS({
           date5.setTime(date5.getTime() - offset);
         }
       } else {
-        date5 = new Date(year, month, day, hour, minute, second, ms);
+        date5 = new Date(year, month, day2, hour, minute, second, ms);
         if (is0To99(year)) {
           date5.setFullYear(year);
         }
@@ -24015,8 +24015,8 @@ var require_postgres_date = __commonJS({
         year = bcYearToNegativeYear(year);
       }
       var month = parseInt(matches[2], 10) - 1;
-      var day = matches[3];
-      var date5 = new Date(year, month, day);
+      var day2 = matches[3];
+      var date5 = new Date(year, month, day2);
       if (is0To99(year)) {
         date5.setFullYear(year);
       }
@@ -25046,11 +25046,11 @@ var require_utils4 = __commonJS({
       const outer = await md5(Buffer.concat([Buffer.from(inner), salt]));
       return "md5" + outer;
     }
-    async function sha2562(text) {
-      return await subtleCrypto.digest("SHA-256", text);
+    async function sha2562(text2) {
+      return await subtleCrypto.digest("SHA-256", text2);
     }
-    async function hashByName(hashName, text) {
-      return await subtleCrypto.digest(hashName, text);
+    async function hashByName(hashName, text2) {
+      return await subtleCrypto.digest(hashName, text2);
     }
     async function hmacSha256(keyBuffer, msg) {
       const key = await subtleCrypto.importKey("raw", keyBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -25271,21 +25271,21 @@ var require_sasl = __commonJS({
         throw new Error("SASL: SCRAM-SERVER-FINAL-MESSAGE: server signature does not match");
       }
     }
-    function isPrintableChars(text) {
-      if (typeof text !== "string") {
+    function isPrintableChars(text2) {
+      if (typeof text2 !== "string") {
         throw new TypeError("SASL: text must be a string");
       }
-      return text.split("").map((_, i) => text.charCodeAt(i)).every((c) => c >= 33 && c <= 43 || c >= 45 && c <= 126);
+      return text2.split("").map((_, i) => text2.charCodeAt(i)).every((c) => c >= 33 && c <= 43 || c >= 45 && c <= 126);
     }
-    function isBase64(text) {
-      return /^(?:[a-zA-Z0-9+/]{4})*(?:[a-zA-Z0-9+/]{2}==|[a-zA-Z0-9+/]{3}=)?$/.test(text);
+    function isBase64(text2) {
+      return /^(?:[a-zA-Z0-9+/]{4})*(?:[a-zA-Z0-9+/]{2}==|[a-zA-Z0-9+/]{3}=)?$/.test(text2);
     }
-    function parseAttributePairs(text) {
-      if (typeof text !== "string") {
+    function parseAttributePairs(text2) {
+      if (typeof text2 !== "string") {
         throw new TypeError("SASL: attribute pairs text must be a string");
       }
       return new Map(
-        text.split(",").map((attrValue) => {
+        text2.split(",").map((attrValue) => {
           if (!/^.=/.test(attrValue)) {
             throw new Error("SASL: Invalid attribute pair entry");
           }
@@ -26167,9 +26167,9 @@ var require_messages = __commonJS({
     };
     exports.ReadyForQueryMessage = ReadyForQueryMessage;
     var CommandCompleteMessage = class {
-      constructor(length, text) {
+      constructor(length, text2) {
         this.length = length;
-        this.text = text;
+        this.text = text2;
         this.name = "commandComplete";
       }
     };
@@ -26350,8 +26350,8 @@ var require_serializer = __commonJS({
         /* code.startup */
       );
     };
-    var query2 = (text) => {
-      return writer.addCString(text).flush(
+    var query2 = (text2) => {
+      return writer.addCString(text2).flush(
         81
         /* code.query */
       );
@@ -26468,8 +26468,8 @@ var require_serializer = __commonJS({
       return msg.name ? cstringMessage(68, `${msg.type}${msg.name || ""}`) : msg.type === "P" ? emptyDescribePortal : emptyDescribeStatement;
     };
     var close = (msg) => {
-      const text = `${msg.type}${msg.name || ""}`;
-      return cstringMessage(67, text);
+      const text2 = `${msg.type}${msg.name || ""}`;
+      return cstringMessage(67, text2);
     };
     var copyData = (chunk) => {
       return writer.add(chunk).flush(
@@ -26741,8 +26741,8 @@ var require_parser = __commonJS({
       return new messages_1.ReadyForQueryMessage(LATEINIT_LENGTH, status);
     };
     var parseCommandCompleteMessage = (reader) => {
-      const text = reader.cstring();
-      return new messages_1.CommandCompleteMessage(LATEINIT_LENGTH, text);
+      const text2 = reader.cstring();
+      return new messages_1.CommandCompleteMessage(LATEINIT_LENGTH, text2);
     };
     var parseCopyData = (reader, length) => {
       const chunk = reader.bytes(length - 4);
@@ -27129,8 +27129,8 @@ var require_connection = __commonJS({
         }
         return this.stream.write(buffer);
       }
-      query(text) {
-        this._send(serialize.query(text));
+      query(text2) {
+        this._send(serialize.query(text2));
       }
       // send parse message
       parse(query2) {
@@ -27524,8 +27524,8 @@ var require_client = __commonJS({
         return Number.isFinite(value) ? value : defaultValue;
       }
       if (typeof value === "string" && value.trim() !== "") {
-        const n = Number(value);
-        return Number.isFinite(n) ? n : defaultValue;
+        const n2 = Number(value);
+        return Number.isFinite(n2) ? n2 : defaultValue;
       }
       return defaultValue;
     }
@@ -28525,9 +28525,9 @@ var require_pg_pool = __commonJS({
         this._idle.push(new IdleItem(client, idleListener, tid));
         this._pulseQueue();
       }
-      query(text, values, cb) {
-        if (typeof text === "function") {
-          const response2 = promisify2(this.Promise, text);
+      query(text2, values, cb) {
+        if (typeof text2 === "function") {
+          const response2 = promisify2(this.Promise, text2);
           setImmediate(function() {
             return response2.callback(new Error("Passing a function as the first parameter to pool.query is not supported"));
           });
@@ -28555,7 +28555,7 @@ var require_pg_pool = __commonJS({
           client.once("error", onError);
           this.log("dispatching query");
           try {
-            client.query(text, values, (err2, res) => {
+            client.query(text2, values, (err2, res) => {
               this.log("query dispatched");
               client.removeListener("error", onError);
               if (clientReleased) {
@@ -29311,9 +29311,9 @@ function __generator(thisArg, body) {
   return g.next = verb(0), g["throw"] = verb(1), g["return"] = verb(2), typeof Symbol === "function" && (g[Symbol.iterator] = function() {
     return this;
   }), g;
-  function verb(n) {
+  function verb(n2) {
     return function(v) {
-      return step([n, v]);
+      return step([n2, v]);
     };
   }
   function step(op) {
@@ -29386,12 +29386,12 @@ function __values(o) {
   };
   throw new TypeError(s ? "Object is not iterable." : "Symbol.iterator is not defined.");
 }
-function __read(o, n) {
+function __read(o, n2) {
   var m = typeof Symbol === "function" && o[Symbol.iterator];
   if (!m) return o;
   var i = m.call(o), r, ar = [], e;
   try {
-    while ((n === void 0 || n-- > 0) && !(r = i.next()).done) ar.push(r.value);
+    while ((n2 === void 0 || n2-- > 0) && !(r = i.next()).done) ar.push(r.value);
   } catch (error62) {
     e = { error: error62 };
   } finally {
@@ -29438,19 +29438,19 @@ function __asyncGenerator(thisArg, _arguments, generator) {
       return Promise.resolve(v).then(f, reject);
     };
   }
-  function verb(n, f) {
-    if (g[n]) {
-      i[n] = function(v) {
+  function verb(n2, f) {
+    if (g[n2]) {
+      i[n2] = function(v) {
         return new Promise(function(a, b) {
-          q.push([n, v, a, b]) > 1 || resume(n, v);
+          q.push([n2, v, a, b]) > 1 || resume(n2, v);
         });
       };
-      if (f) i[n] = f(i[n]);
+      if (f) i[n2] = f(i[n2]);
     }
   }
-  function resume(n, v) {
+  function resume(n2, v) {
     try {
-      step(g[n](v));
+      step(g[n2](v));
     } catch (e) {
       settle2(q[0][3], e);
     }
@@ -29475,9 +29475,9 @@ function __asyncDelegator(o) {
   }), verb("return"), i[Symbol.iterator] = function() {
     return this;
   }, i;
-  function verb(n, f) {
-    i[n] = o[n] ? function(v) {
-      return (p = !p) ? { value: __await(o[n](v)), done: false } : f ? f(v) : v;
+  function verb(n2, f) {
+    i[n2] = o[n2] ? function(v) {
+      return (p = !p) ? { value: __await(o[n2](v)), done: false } : f ? f(v) : v;
     } : f;
   }
 }
@@ -29487,10 +29487,10 @@ function __asyncValues(o) {
   return m ? m.call(o) : (o = typeof __values === "function" ? __values(o) : o[Symbol.iterator](), i = {}, verb("next"), verb("throw"), verb("return"), i[Symbol.asyncIterator] = function() {
     return this;
   }, i);
-  function verb(n) {
-    i[n] = o[n] && function(v) {
+  function verb(n2) {
+    i[n2] = o[n2] && function(v) {
       return new Promise(function(resolve, reject) {
-        v = o[n](v), settle2(resolve, reject, v.done, v.value);
+        v = o[n2](v), settle2(resolve, reject, v.done, v.value);
       });
     };
   }
@@ -29609,7 +29609,7 @@ var init_tslib_es6 = __esm({
     };
     __assign = function() {
       __assign = Object.assign || function __assign2(t) {
-        for (var s, i = 1, n = arguments.length; i < n; i++) {
+        for (var s, i = 1, n2 = arguments.length; i < n2; i++) {
           s = arguments[i];
           for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p)) t[p] = s[p];
         }
@@ -37887,8 +37887,8 @@ var require_GoTrueClient = __commonJS({
         const result = await this.initializePromise;
         const queue = (_a3 = this._pendingInitNotifications) !== null && _a3 !== void 0 ? _a3 : [];
         this._pendingInitNotifications = null;
-        for (const n of queue) {
-          await this._notifyAllSubscribers(n.event, n.session, n.broadcast);
+        for (const n2 of queue) {
+          await this._notifyAllSubscribers(n2.event, n2.session, n2.broadcast);
         }
         return result;
       }
@@ -43104,7 +43104,7 @@ var require_main4 = __commonJS({
 });
 
 // server.ts
-var import_express3 = __toESM(require_express2(), 1);
+var import_express4 = __toESM(require_express2(), 1);
 var import_dotenv = __toESM(require_main(), 1);
 import fs from "node:fs";
 import path from "node:path";
@@ -43132,8 +43132,11 @@ var esm_default = import_lib.default;
 esm_default.types.setTypeParser(1700, (v) => parseFloat(v));
 esm_default.types.setTypeParser(20, (v) => parseInt(v, 10));
 var pool = null;
+function databaseUrl() {
+  return (process.env.DATABASE_URL ?? "").trim().replace(/^(['"])(.*)\1$/, "$2").trim();
+}
 function isDbConfigured() {
-  return Boolean(process.env.DATABASE_URL?.trim());
+  return Boolean(databaseUrl());
 }
 function needsSsl(url3) {
   if (/sslmode=disable/.test(url3)) return false;
@@ -43156,7 +43159,7 @@ function stripSslMode(url3) {
 function getPool() {
   if (!isDbConfigured()) throw new DbNotConfiguredError();
   if (!pool) {
-    const url3 = process.env.DATABASE_URL.trim();
+    const url3 = databaseUrl();
     const ssl = needsSsl(url3);
     pool = new esm_default.Pool({
       // sslmode in the URL would override the ssl option below (and newer pg treats
@@ -43182,12 +43185,12 @@ function userFacingDbMessage(err) {
   if (e && (e.code === "P0001" || e.code === "P0002") && e.message) return e.message;
   return null;
 }
-async function query(text, params = []) {
-  const res = await getPool().query(text, params);
+async function query(text2, params = []) {
+  const res = await getPool().query(text2, params);
   return res.rows;
 }
-async function queryOne(text, params = []) {
-  const rows = await query(text, params);
+async function queryOne(text2, params = []) {
+  const rows = await query(text2, params);
   return rows[0] ?? null;
 }
 async function transaction(fn) {
@@ -43203,6 +43206,94 @@ async function transaction(fn) {
   } finally {
     client.release();
   }
+}
+function parseTarget() {
+  const url3 = databaseUrl();
+  const empty = {
+    host: null,
+    port: null,
+    user: null,
+    database: null,
+    ssl: needsSsl(url3),
+    passwordSet: false,
+    urlParsed: false,
+    kind: "other"
+  };
+  try {
+    const u = new URL(url3);
+    const password = u.password ? decodeURIComponent(u.password) : null;
+    const host = u.hostname || null;
+    const port = u.port ? Number(u.port) : 5432;
+    let kind = "other";
+    if (host?.endsWith(".pooler.supabase.com")) {
+      kind = port === 6543 ? "supabase-transaction-pooler" : "supabase-session-pooler";
+    } else if (host && /^db\.[a-z0-9]+\.supabase\.co$/.test(host)) {
+      kind = "supabase-direct";
+    }
+    return {
+      password,
+      target: {
+        host,
+        port,
+        user: u.username ? decodeURIComponent(u.username) : null,
+        database: u.pathname.replace(/^\//, "") || null,
+        ssl: needsSsl(url3),
+        passwordSet: Boolean(password),
+        urlParsed: true,
+        kind
+      }
+    };
+  } catch {
+    return { target: empty, password: null };
+  }
+}
+function redact(text2, password) {
+  let out = text2.replace(/\/\/[^/\s:@]*:[^@\s]*@/g, "//***:***@");
+  if (password && password.length >= 3) out = out.split(password).join("***");
+  const raw = databaseUrl();
+  if (raw) out = out.split(raw).join("[DATABASE_URL]");
+  return out;
+}
+function hintsFor(target, code, message) {
+  const hints = [];
+  const m = message.toLowerCase();
+  if (!target.urlParsed) {
+    hints.push("DATABASE_URL is not a valid URL. Copy it again from Supabase > Connect, and URL-encode special characters in the password (for example @ becomes %40, # becomes %23).");
+  }
+  if (target.kind === "supabase-direct") {
+    hints.push('This is the direct host db.<ref>.supabase.co, which is IPv6-only and cannot be reached from Vercel. Use the "Transaction pooler" string from Supabase > Connect instead (host *.pooler.supabase.com, port 6543).');
+  }
+  if (target.kind === "other" && /supabase/.test(databaseUrl())) {
+    hints.push('The host read from DATABASE_URL is "' + (target.host ?? "") + '", not a Supabase host. If the password contains @ # / ? or :, the URL is being split in the wrong place; URL-encode the password.');
+  }
+  if (target.kind.startsWith("supabase-") && target.kind !== "supabase-direct" && target.user && !/^postgres\.[a-z0-9]{20}$/.test(target.user)) {
+    hints.push('On the Supabase pooler the user must be postgres.<project-ref> (for example postgres.abcdefghijklmnopqrst), not just "postgres".');
+  }
+  if (!target.passwordSet) hints.push("No password found in DATABASE_URL.");
+  if (/\[your-password\]|\[|\]/.test(databaseUrl())) hints.push("DATABASE_URL still contains square brackets; replace [YOUR-PASSWORD] with the real password and remove the brackets.");
+  if (code === "28P01" || m.includes("password authentication failed")) {
+    hints.push("Wrong password. Reset it in Supabase > Project Settings > Database, then update DATABASE_URL in Vercel and redeploy.");
+  }
+  if (m.includes("tenant or user not found")) {
+    hints.push("The pooler does not recognise this user or region. Check the user is postgres.<project-ref> and the host region matches the one shown in Supabase > Connect.");
+  }
+  if (code === "ENOTFOUND") hints.push("The host name does not exist. Check for typos, or a password with unencoded special characters.");
+  if (code === "ENETUNREACH" || code === "EHOSTUNREACH") hints.push("Network unreachable, usually the IPv6-only direct host. Use the Transaction pooler string.");
+  if (code === "ETIMEDOUT" || m.includes("timeout")) hints.push("Connection timed out. The project may be paused in Supabase (free projects pause after a week idle), or Network Restrictions in Supabase are blocking Vercel.");
+  if (code === "3D000") hints.push('The database name in the URL does not exist; it should normally be "postgres".');
+  if (code === "42P01") hints.push("Connected, but tables are missing. Run supabase/schema.sql and supabase/seed.sql in the Supabase SQL editor.");
+  return hints;
+}
+function dbErrorDiagnostic(err) {
+  const { target, password } = parseTarget();
+  const e = err;
+  const message = redact(String(e?.message ?? err), password).slice(0, 300);
+  return {
+    code: e?.code ?? null,
+    message,
+    target,
+    hints: hintsFor(target, e?.code, message)
+  };
 }
 
 // server/auth.ts
@@ -44157,7 +44248,7 @@ function errorHandler(err, _req, res, _next) {
 }
 
 // server/routes-admin.ts
-var import_express = __toESM(require_express2(), 1);
+var import_express2 = __toESM(require_express2(), 1);
 import crypto3 from "node:crypto";
 
 // node_modules/zod/v4/classic/external.js
@@ -47526,10 +47617,10 @@ function capSize(inst, size) {
   const cap = Math.min(...caps.map((c) => c[0]));
   const parse3 = inst._zod.parse;
   inst._zod.parse = (payload, ctx) => {
-    const n = size(payload.value);
-    if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
+    const n2 = size(payload.value);
+    if (n2 > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
       for (const [max, ch] of sizeCaps(inst._zod.def.checks)) {
-        if (n > max && ch._zod.def.when(payload)) {
+        if (n2 > max && ch._zod.def.when(payload)) {
           const start = payload.issues.length;
           ch._zod.check(payload);
           payload.issues[start].continue = false;
@@ -53510,8 +53601,8 @@ function ko_default() {
 }
 
 // node_modules/zod/v4/locales/lt.js
-var capitalizeFirstCharacter = (text) => {
-  return text.charAt(0).toUpperCase() + text.slice(1);
+var capitalizeFirstCharacter = (text2) => {
+  return text2.charAt(0).toUpperCase() + text2.slice(1);
 };
 function getUnitTypeFromNumber(number4) {
   const abs = Math.abs(number4);
@@ -62195,17 +62286,17 @@ var ZodArray = /* @__PURE__ */ $constructor("ZodArray", (inst, def) => {
   inst._zod.processJSONSchema = (ctx, json2, params) => arrayProcessor(inst, ctx, json2, params);
   inst.element = def.element;
 }, {
-  min(n, params) {
-    return this.check(_minLength(n, params));
+  min(n2, params) {
+    return this.check(_minLength(n2, params));
   },
   nonempty(params) {
     return this.check(_minLength(1, params));
   },
-  max(n, params) {
-    return this.check(_maxLength(n, params));
+  max(n2, params) {
+    return this.check(_maxLength(n2, params));
   },
-  length(n, params) {
-    return this.check(_length(n, params));
+  length(n2, params) {
+    return this.check(_length(n2, params));
   },
   unwrap() {
     return this.element;
@@ -63162,8 +63253,8 @@ function containsRef(value) {
     return Object.values(sub).some(containsRef);
   });
 }
-function plural(n) {
-  return n === 1 ? "element" : "elements";
+function plural(n2) {
+  return n2 === 1 ? "element" : "elements";
 }
 function checkArrayGuards(arraySchema, guards) {
   const guard = z.transform((value) => value).check((payload) => {
@@ -67900,9 +67991,9 @@ function createFetchClient(options) {
         },
         body: body ? JSON.stringify(body) : void 0
       });
-      const text = await res.text();
+      const text2 = await res.text();
       const isJson = (res.headers.get("content-type") || "").includes("application/json");
-      const data = isJson && text ? JSON.parse(text) : text;
+      const data = isJson && text2 ? JSON.parse(text2) : text2;
       if (!res.ok) {
         const errBody = isJson ? data : void 0;
         const errorDetail = errBody?.error;
@@ -72253,7 +72344,8 @@ Postal Code: ${payload.postalCode.trim()}` : "";
     "CUSTOMER DETAILS",
     "",
     `Name: ${payload.customerName.trim()}`,
-    `Phone: ${payload.customerPhone.trim()}`,
+    `WhatsApp: ${payload.customerPhone.trim()}`,
+    ...payload.customerCallPhone?.trim() ? [`Call: ${payload.customerCallPhone.trim()}`] : [],
     `Address: ${payload.deliveryAddress.trim()}`,
     `City: ${payload.city.trim()}`,
     `District: ${payload.district.trim()}${postalLine}`,
@@ -72290,6 +72382,15 @@ function validateCheckoutInput(input2) {
   const phoneDigits = rawPhone.replace(/\D+/g, "");
   if (!rawPhone || phoneDigits.length < 9 || phoneDigits.length > 15) {
     errors.customerPhone = "Please enter a valid mobile number (e.g. 077 123 4567).";
+  }
+  if (input2.customerCallPhone !== void 0) {
+    const rawCall = input2.customerCallPhone.trim();
+    const callDigits = rawCall.replace(/\D+/g, "");
+    if (!rawCall || callDigits.length < 9 || callDigits.length > 15) {
+      errors.customerCallPhone = "Please enter a second number we can call (e.g. 071 234 5678).";
+    } else if (!errors.customerPhone && sanitizeWhatsAppNumber(rawCall) === sanitizeWhatsAppNumber(rawPhone)) {
+      errors.customerCallPhone = "Please give a different number from your WhatsApp number, so the courier can still reach you.";
+    }
   }
   const address = input2.deliveryAddress?.trim() ?? "";
   if (address.length < 5) {
@@ -72376,6 +72477,479 @@ async function sendContactEmail(msg) {
   await send(notifyTo(), `Website message from ${msg.name}`, html, msg.email || void 0);
 }
 
+// server/routes-business.ts
+var import_express = __toESM(require_express2(), 1);
+
+// src/lib/costing.ts
+var n = (v) => Number.isFinite(Number(v)) ? Number(v) : 0;
+var round2 = (v) => Math.round(v * 100) / 100;
+function priceFromCost(cost, mode, percent, roundTo = 1) {
+  if (cost <= 0) return 0;
+  const p = Math.max(0, n(percent));
+  let raw;
+  if (mode === "margin") {
+    const m = Math.min(p, 95) / 100;
+    raw = cost / (1 - m);
+  } else {
+    raw = cost * (1 + p / 100);
+  }
+  const step = Math.max(1, Math.round(n(roundTo)) || 1);
+  return Math.ceil(round2(raw) / step) * step;
+}
+function costRecipe(recipe, ingredients) {
+  const byId = new Map(ingredients.map((i) => [i.id, i]));
+  const warnings = [];
+  const lines = recipe.items.map((item) => {
+    const ing = byId.get(item.ingredientId);
+    const quantity = n(item.quantity);
+    if (!ing) {
+      return { ingredientId: item.ingredientId, name: "Removed ingredient", unit: "", quantity, costPerUnitLkr: 0, costLkr: 0, missing: true };
+    }
+    return {
+      ingredientId: ing.id,
+      name: ing.name,
+      unit: ing.unit,
+      quantity,
+      costPerUnitLkr: n(ing.costPerUnitLkr),
+      costLkr: round2(quantity * n(ing.costPerUnitLkr)),
+      missing: false
+    };
+  });
+  if (lines.some((l) => l.missing)) warnings.push("An ingredient in this recipe was deleted. Remove that line or pick another ingredient.");
+  if (lines.some((l) => !l.missing && l.costPerUnitLkr === 0)) warnings.push("Some ingredients have no cost yet. Record a purchase or enter a cost for them.");
+  const ingredientCostLkr = round2(lines.reduce((s, l) => s + l.costLkr, 0));
+  const batchCostLkr = round2(ingredientCostLkr + n(recipe.labourCostLkr) + n(recipe.overheadCostLkr) + n(recipe.otherCostLkr));
+  const wastage = Math.min(Math.max(n(recipe.wastagePercent), 0), 89.99);
+  const usableKg = round2(n(recipe.outputKg) * (1 - wastage / 100) * 1e3) / 1e3;
+  const costPerKgLkr = usableKg > 0 ? round2(batchCostLkr / usableKg) : 0;
+  const inputKg = lines.reduce((s, l) => s + (l.unit === "kg" ? l.quantity : l.unit === "g" ? l.quantity / 1e3 : 0), 0);
+  if (inputKg > 0 && n(recipe.outputKg) > inputKg * 1.05) {
+    warnings.push(`The batch makes ${n(recipe.outputKg)} kg but the ingredients only weigh ${round2(inputKg)} kg. Check the quantities.`);
+  }
+  if (recipe.pricingMode === "margin" && n(recipe.pricingPercent) >= 95) warnings.push("A margin of 95% or more is not possible; 95% was used.");
+  const packs = recipe.packs.map((p) => {
+    const weightGrams = n(p.weightGrams);
+    const contentCostLkr = round2(costPerKgLkr * weightGrams / 1e3);
+    const packagingCostLkr = round2(n(p.packagingCostLkr));
+    const unitCostLkr = round2(contentCostLkr + packagingCostLkr);
+    const suggestedPriceLkr = priceFromCost(unitCostLkr, recipe.pricingMode, recipe.pricingPercent, recipe.roundTo);
+    const profitLkr = round2(suggestedPriceLkr - unitCostLkr);
+    return {
+      label: p.label,
+      weightGrams,
+      variantId: p.variantId ?? null,
+      contentCostLkr,
+      packagingCostLkr,
+      unitCostLkr,
+      suggestedPriceLkr,
+      profitLkr,
+      marginPercent: suggestedPriceLkr > 0 ? round2(profitLkr / suggestedPriceLkr * 100) : 0,
+      packsPerBatch: weightGrams > 0 ? Math.floor(usableKg * 1e3 / weightGrams) : 0
+    };
+  });
+  return { lines, ingredientCostLkr, batchCostLkr, usableKg, costPerKgLkr, packs, warnings };
+}
+
+// server/routes-business.ts
+var businessRouter = (0, import_express.Router)();
+var staff = requireAdmin();
+var owner = requireAdmin({ role: "owner" });
+var uuid3 = external_exports.string().uuid();
+function idParam(v) {
+  if (!uuid3.safeParse(v).success) throw new HttpError(404, "Not found.");
+  return v;
+}
+var money = external_exports.coerce.number().min(0, "Must be 0 or more.").max(1e8);
+var qty = external_exports.coerce.number().positive("Must be more than 0.").max(1e6);
+var day = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date.");
+var text = (max) => external_exports.string().trim().max(max).default("");
+function mapIngredient(r) {
+  return {
+    id: r.id,
+    name: r.name,
+    unit: r.unit,
+    costPerUnitLkr: r.cost_per_unit_lkr,
+    supplier: r.supplier,
+    notes: r.notes,
+    isActive: r.is_active,
+    lastPurchasedOn: r.last_purchased_on ?? null
+  };
+}
+async function listIngredients() {
+  const rows = await query(
+    `select i.*, (select max(purchased_on)::text from ingredient_purchases p where p.ingredient_id = i.id) as last_purchased_on
+       from ingredients i order by i.is_active desc, lower(i.name)`
+  );
+  return rows.map(mapIngredient);
+}
+var ingredientSchema = external_exports.object({
+  name: external_exports.string().trim().min(2, "Enter a name.").max(120),
+  unit: external_exports.enum(["kg", "g", "l", "ml", "pcs"]),
+  costPerUnitLkr: money,
+  supplier: text(120),
+  notes: text(500),
+  isActive: external_exports.boolean().default(true)
+});
+businessRouter.get("/ingredients", staff, ah(async (_req, res) => {
+  res.json({ ingredients: await listIngredients() });
+}));
+businessRouter.post("/ingredients", staff, ah(async (req, res) => {
+  const b = parseBody(ingredientSchema, req.body);
+  const row = await queryOne(
+    `insert into ingredients (name, unit, cost_per_unit_lkr, supplier, notes, is_active) values ($1,$2,$3,$4,$5,$6) returning *`,
+    [b.name, b.unit, b.costPerUnitLkr, b.supplier, b.notes, b.isActive]
+  );
+  res.status(201).json({ ingredient: mapIngredient(row) });
+}));
+businessRouter.put("/ingredients/:id", staff, ah(async (req, res) => {
+  const b = parseBody(ingredientSchema, req.body);
+  const row = await queryOne(
+    `update ingredients set name=$2, unit=$3, cost_per_unit_lkr=$4, supplier=$5, notes=$6, is_active=$7 where id=$1 returning *`,
+    [idParam(req.params.id), b.name, b.unit, b.costPerUnitLkr, b.supplier, b.notes, b.isActive]
+  );
+  if (!row) throw new HttpError(404, "Ingredient not found.");
+  res.json({ ingredient: mapIngredient(row) });
+}));
+businessRouter.delete("/ingredients/:id", owner, ah(async (req, res) => {
+  const id = idParam(req.params.id);
+  const used = await query(`select name from recipes where items @> $1::jsonb`, [JSON.stringify([{ ingredientId: id }])]);
+  if (used.length) {
+    throw new HttpError(409, `Used in ${used.map((r) => r.name).join(", ")}. Remove it from those recipes first, or switch it off instead.`);
+  }
+  const rows = await query(`delete from ingredients where id = $1 returning id`, [id]);
+  if (!rows.length) throw new HttpError(404, "Ingredient not found.");
+  res.json({ ok: true });
+}));
+var purchaseSchema = external_exports.object({
+  ingredientId: uuid3,
+  purchasedOn: day,
+  quantity: qty,
+  totalCostLkr: money,
+  supplier: text(120),
+  notes: text(500)
+});
+var REFRESH_COST = `update ingredients i set cost_per_unit_lkr = coalesce((
+    select round(p.total_cost_lkr / p.quantity, 4) from ingredient_purchases p
+     where p.ingredient_id = i.id order by p.purchased_on desc, p.created_at desc limit 1
+  ), i.cost_per_unit_lkr) where i.id = $1`;
+function mapPurchase(r) {
+  return {
+    id: r.id,
+    ingredientId: r.ingredient_id,
+    ingredientName: r.ingredient_name,
+    unit: r.unit,
+    purchasedOn: r.purchased_on,
+    quantity: r.quantity,
+    totalCostLkr: r.total_cost_lkr,
+    unitCostLkr: r.quantity > 0 ? Math.round(r.total_cost_lkr / r.quantity * 100) / 100 : 0,
+    supplier: r.supplier,
+    notes: r.notes
+  };
+}
+businessRouter.get("/purchases", staff, ah(async (req, res) => {
+  const month = typeof req.query.month === "string" && /^\d{4}-\d{2}$/.test(req.query.month) ? req.query.month : null;
+  const ingredient = typeof req.query.ingredientId === "string" && uuid3.safeParse(req.query.ingredientId).success ? req.query.ingredientId : null;
+  const rows = await query(
+    `select p.*, p.purchased_on::text as purchased_on, i.name as ingredient_name, i.unit
+       from ingredient_purchases p join ingredients i on i.id = p.ingredient_id
+      where ($1::text is null or to_char(p.purchased_on, 'YYYY-MM') = $1)
+        and ($2::uuid is null or p.ingredient_id = $2)
+      order by p.purchased_on desc, p.created_at desc limit 500`,
+    [month, ingredient]
+  );
+  res.json({ purchases: rows.map(mapPurchase) });
+}));
+businessRouter.post("/purchases", staff, ah(async (req, res) => {
+  const b = parseBody(purchaseSchema, req.body);
+  const id = await transaction(async (c) => {
+    const ing = await c.query(`select id from ingredients where id = $1 for update`, [b.ingredientId]);
+    if (!ing.rowCount) throw new HttpError(404, "Ingredient not found.");
+    const r = await c.query(
+      `insert into ingredient_purchases (ingredient_id, purchased_on, quantity, total_cost_lkr, supplier, notes)
+       values ($1,$2,$3,$4,$5,$6) returning id`,
+      [b.ingredientId, b.purchasedOn, b.quantity, b.totalCostLkr, b.supplier, b.notes]
+    );
+    if (b.supplier) await c.query(`update ingredients set supplier = $2 where id = $1 and supplier = ''`, [b.ingredientId, b.supplier]);
+    await c.query(REFRESH_COST, [b.ingredientId]);
+    return r.rows[0].id;
+  });
+  res.status(201).json({ id });
+}));
+businessRouter.delete("/purchases/:id", owner, ah(async (req, res) => {
+  const id = idParam(req.params.id);
+  await transaction(async (c) => {
+    const r = await c.query(`delete from ingredient_purchases where id = $1 returning ingredient_id`, [id]);
+    if (!r.rowCount) throw new HttpError(404, "Purchase not found.");
+    await c.query(REFRESH_COST, [r.rows[0].ingredient_id]);
+  });
+  res.json({ ok: true });
+}));
+var expenseSchema = external_exports.object({
+  spentOn: day,
+  category: external_exports.string().trim().min(2, "Pick or type a category.").max(60),
+  description: text(300),
+  amountLkr: money.refine((v) => v > 0, "Enter the amount.")
+});
+var mapExpense = (r) => ({ id: r.id, spentOn: r.spent_on, category: r.category, description: r.description, amountLkr: r.amount_lkr });
+businessRouter.get("/expenses", staff, ah(async (req, res) => {
+  const month = typeof req.query.month === "string" && /^\d{4}-\d{2}$/.test(req.query.month) ? req.query.month : null;
+  const [rows, cats] = await Promise.all([
+    query(
+      `select *, spent_on::text as spent_on from expenses where ($1::text is null or to_char(spent_on, 'YYYY-MM') = $1)
+        order by expenses.spent_on desc, expenses.created_at desc limit 500`,
+      [month]
+    ),
+    query(`select distinct category from expenses order by category`)
+  ]);
+  res.json({ expenses: rows.map(mapExpense), categories: cats.map((r) => r.category) });
+}));
+businessRouter.post("/expenses", staff, ah(async (req, res) => {
+  const b = parseBody(expenseSchema, req.body);
+  const row = await queryOne(
+    `insert into expenses (spent_on, category, description, amount_lkr) values ($1,$2,$3,$4) returning *, spent_on::text as spent_on`,
+    [b.spentOn, b.category, b.description, b.amountLkr]
+  );
+  res.status(201).json({ expense: mapExpense(row) });
+}));
+businessRouter.put("/expenses/:id", staff, ah(async (req, res) => {
+  const b = parseBody(expenseSchema, req.body);
+  const row = await queryOne(
+    `update expenses set spent_on=$2, category=$3, description=$4, amount_lkr=$5 where id=$1 returning *, spent_on::text as spent_on`,
+    [idParam(req.params.id), b.spentOn, b.category, b.description, b.amountLkr]
+  );
+  if (!row) throw new HttpError(404, "Expense not found.");
+  res.json({ expense: mapExpense(row) });
+}));
+businessRouter.delete("/expenses/:id", owner, ah(async (req, res) => {
+  const rows = await query(`delete from expenses where id = $1 returning id`, [idParam(req.params.id)]);
+  if (!rows.length) throw new HttpError(404, "Expense not found.");
+  res.json({ ok: true });
+}));
+businessRouter.get("/business/summary", staff, ah(async (req, res) => {
+  const month = typeof req.query.month === "string" && /^\d{4}-\d{2}$/.test(req.query.month) ? req.query.month : (/* @__PURE__ */ new Date()).toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" }).slice(0, 7);
+  const [sales, purchases, expenses, byCategory, months] = await Promise.all([
+    queryOne(
+      `select count(*)::int as orders,
+              coalesce(sum(subtotal_lkr), 0) as products_lkr,
+              coalesce(sum(total_lkr - subtotal_lkr), 0) as delivery_lkr,
+              coalesce(sum(total_lkr) filter (where payment_status = 'paid'), 0) as paid_lkr
+         from orders
+        where status not in ('cancelled', 'pending_whatsapp')
+          and to_char(created_at at time zone 'Asia/Colombo', 'YYYY-MM') = $1`,
+      [month]
+    ),
+    queryOne(`select coalesce(sum(total_cost_lkr), 0) as total from ingredient_purchases where to_char(purchased_on, 'YYYY-MM') = $1`, [month]),
+    queryOne(`select coalesce(sum(amount_lkr), 0) as total from expenses where to_char(spent_on, 'YYYY-MM') = $1`, [month]),
+    query(
+      `select category, sum(amount_lkr) as total from expenses where to_char(spent_on, 'YYYY-MM') = $1 group by category order by total desc`,
+      [month]
+    ),
+    query(
+      `with m as (
+         select to_char(created_at at time zone 'Asia/Colombo', 'YYYY-MM') as month, sum(subtotal_lkr) as sales, 0::numeric as costs
+           from orders where status not in ('cancelled', 'pending_whatsapp') group by 1
+         union all
+         select to_char(purchased_on, 'YYYY-MM'), 0, sum(total_cost_lkr) from ingredient_purchases group by 1
+         union all
+         select to_char(spent_on, 'YYYY-MM'), 0, sum(amount_lkr) from expenses group by 1
+       )
+       select month, sum(sales) as sales, sum(costs) as costs from m group by month order by month desc limit 12`
+    )
+  ]);
+  const productSales = Number(sales?.products_lkr ?? 0);
+  const purchaseTotal = Number(purchases?.total ?? 0);
+  const expenseTotal = Number(expenses?.total ?? 0);
+  res.json({
+    month,
+    orders: sales?.orders ?? 0,
+    productSalesLkr: productSales,
+    deliveryChargesLkr: Number(sales?.delivery_lkr ?? 0),
+    paidLkr: Number(sales?.paid_lkr ?? 0),
+    purchasesLkr: purchaseTotal,
+    expensesLkr: expenseTotal,
+    profitLkr: Math.round((productSales - purchaseTotal - expenseTotal) * 100) / 100,
+    expensesByCategory: byCategory.map((r) => ({ category: r.category, totalLkr: Number(r.total) })),
+    history: months.map((r) => ({ month: r.month, salesLkr: Number(r.sales), costsLkr: Number(r.costs) }))
+  });
+}));
+var recipeSchema = external_exports.object({
+  name: external_exports.string().trim().min(2, "Enter a name.").max(120),
+  productId: uuid3.nullable().default(null),
+  outputKg: qty,
+  wastagePercent: external_exports.coerce.number().min(0).max(89, "Wastage must be under 90%."),
+  labourCostLkr: money,
+  overheadCostLkr: money,
+  otherCostLkr: money,
+  pricingMode: external_exports.enum(["markup", "margin"]),
+  pricingPercent: external_exports.coerce.number().min(0).max(1e3),
+  roundTo: external_exports.coerce.number().int().min(1).max(1e3),
+  items: external_exports.array(external_exports.object({ ingredientId: uuid3, quantity: qty })).max(60),
+  packs: external_exports.array(external_exports.object({
+    label: external_exports.string().trim().min(1, "Name the pack.").max(60),
+    weightGrams: qty,
+    packagingCostLkr: money,
+    variantId: uuid3.nullable().default(null)
+  })).max(20),
+  notes: text(2e3)
+}).refine((r) => r.pricingMode !== "margin" || r.pricingPercent < 95, { path: ["pricingPercent"], message: "Margin must be below 95%." });
+function mapRecipe(r) {
+  return {
+    id: r.id,
+    name: r.name,
+    productId: r.product_id,
+    productName: r.product_name ?? null,
+    outputKg: r.output_kg,
+    wastagePercent: r.wastage_percent,
+    labourCostLkr: r.labour_cost_lkr,
+    overheadCostLkr: r.overhead_cost_lkr,
+    otherCostLkr: r.other_cost_lkr,
+    pricingMode: r.pricing_mode,
+    pricingPercent: r.pricing_percent,
+    roundTo: r.round_to,
+    items: r.items ?? [],
+    packs: r.packs ?? [],
+    notes: r.notes,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at
+  };
+}
+var RECIPE_SELECT = `select r.*, p.name as product_name from recipes r left join products p on p.id = r.product_id`;
+businessRouter.get("/recipes", staff, ah(async (_req, res) => {
+  const [rows, ingredients] = await Promise.all([query(`${RECIPE_SELECT} order by lower(r.name)`), listIngredients()]);
+  const recipes = rows.map(mapRecipe).map((r) => {
+    const c = costRecipe(r, ingredients);
+    return { ...r, summary: { batchCostLkr: c.batchCostLkr, costPerKgLkr: c.costPerKgLkr, packs: c.packs, warnings: c.warnings.length } };
+  });
+  res.json({ recipes });
+}));
+businessRouter.get("/recipes/:id", staff, ah(async (req, res) => {
+  const row = await queryOne(`${RECIPE_SELECT} where r.id = $1`, [idParam(req.params.id)]);
+  if (!row) throw new HttpError(404, "Recipe not found.");
+  res.json({ recipe: mapRecipe(row) });
+}));
+async function saveRecipe(id, body) {
+  const b = parseBody(recipeSchema, body);
+  if (b.productId) {
+    const p = await queryOne(`select id from products where id = $1`, [b.productId]);
+    if (!p) throw new HttpError(400, "That product no longer exists.", { fieldErrors: { productId: "Pick a product." } });
+    const variantIds = b.packs.map((p2) => p2.variantId).filter(Boolean);
+    if (variantIds.length) {
+      const ok = await query(`select id from product_variants where product_id = $1 and id = any($2::uuid[])`, [b.productId, variantIds]);
+      if (ok.length !== new Set(variantIds).size) throw new HttpError(400, "A pack is linked to a size from another product. Pick the sizes again.");
+    }
+  } else {
+    b.packs.forEach((p) => p.variantId = null);
+  }
+  const params = [
+    b.name,
+    b.productId,
+    b.outputKg,
+    b.wastagePercent,
+    b.labourCostLkr,
+    b.overheadCostLkr,
+    b.otherCostLkr,
+    b.pricingMode,
+    b.pricingPercent,
+    b.roundTo,
+    JSON.stringify(b.items),
+    JSON.stringify(b.packs),
+    b.notes
+  ];
+  const row = id ? await queryOne(
+    `update recipes set name=$2, product_id=$3, output_kg=$4, wastage_percent=$5, labour_cost_lkr=$6, overhead_cost_lkr=$7,
+           other_cost_lkr=$8, pricing_mode=$9, pricing_percent=$10, round_to=$11, items=$12::jsonb, packs=$13::jsonb, notes=$14
+         where id=$1 returning id`,
+    [id, ...params]
+  ) : await queryOne(
+    `insert into recipes (name, product_id, output_kg, wastage_percent, labour_cost_lkr, overhead_cost_lkr, other_cost_lkr,
+           pricing_mode, pricing_percent, round_to, items, packs, notes)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12::jsonb,$13) returning id`,
+    params
+  );
+  if (!row) throw new HttpError(404, "Recipe not found.");
+  const full = await queryOne(`${RECIPE_SELECT} where r.id = $1`, [row.id]);
+  return mapRecipe(full);
+}
+businessRouter.post("/recipes", staff, ah(async (req, res) => {
+  res.status(201).json({ recipe: await saveRecipe(null, req.body) });
+}));
+businessRouter.put("/recipes/:id", staff, ah(async (req, res) => {
+  res.json({ recipe: await saveRecipe(idParam(req.params.id), req.body) });
+}));
+businessRouter.delete("/recipes/:id", staff, ah(async (req, res) => {
+  const rows = await query(`delete from recipes where id = $1 returning id`, [idParam(req.params.id)]);
+  if (!rows.length) throw new HttpError(404, "Recipe not found.");
+  res.json({ ok: true });
+}));
+businessRouter.post("/recipes/:id/apply-prices", owner, ah(async (req, res) => {
+  const row = await queryOne(`${RECIPE_SELECT} where r.id = $1`, [idParam(req.params.id)]);
+  if (!row) throw new HttpError(404, "Recipe not found.");
+  const recipe = mapRecipe(row);
+  if (!recipe.productId) throw new HttpError(400, "Link this recipe to a product first.");
+  const cost = costRecipe(recipe, await listIngredients());
+  const linked = cost.packs.filter((p) => p.variantId && p.suggestedPriceLkr > 0);
+  if (!linked.length) throw new HttpError(400, "No pack is linked to a product size yet.");
+  const updated = await transaction(async (c) => {
+    const out = [];
+    for (const p of linked) {
+      const r = await c.query(
+        `update product_variants set price_lkr = $3,
+            compare_at_price_lkr = case when compare_at_price_lkr is not null and compare_at_price_lkr <= $3 then null else compare_at_price_lkr end
+          where id = $1 and product_id = $2 returning label`,
+        [p.variantId, recipe.productId, p.suggestedPriceLkr]
+      );
+      if (r.rowCount) out.push({ label: r.rows[0].label, priceLkr: p.suggestedPriceLkr });
+    }
+    return out;
+  });
+  res.json({ updated });
+}));
+var labelTemplateSchema = external_exports.object({
+  widthMm: external_exports.coerce.number().min(30).max(210),
+  heightMm: external_exports.coerce.number().min(20).max(297),
+  shelfLifeMonths: external_exports.coerce.number().int().min(1).max(60),
+  regNo: text(80),
+  madeBy: text(200),
+  footerNote: text(200),
+  accent: external_exports.string().regex(/^#[0-9a-fA-F]{6}$/).default("#CF0F0F"),
+  show: external_exports.record(external_exports.string(), external_exports.boolean()).default({})
+});
+businessRouter.get("/label-template", staff, ah(async (_req, res) => {
+  const row = await queryOne(`select value from app_config where key = 'label_template'`);
+  res.json({ template: row?.value ?? null });
+}));
+businessRouter.put("/label-template", staff, ah(async (req, res) => {
+  const b = parseBody(labelTemplateSchema, req.body);
+  await query(
+    `insert into app_config (key, value) values ('label_template', $1::jsonb)
+     on conflict (key) do update set value = excluded.value`,
+    [JSON.stringify(b)]
+  );
+  res.json({ template: b });
+}));
+var deliveryTemplateSchema = external_exports.object({
+  widthMm: external_exports.coerce.number().min(50).max(210),
+  heightMm: external_exports.coerce.number().min(40).max(297),
+  title: external_exports.string().trim().min(1).max(60),
+  copiesPerOrder: external_exports.coerce.number().int().min(1).max(4),
+  accent: external_exports.string().regex(/^#[0-9a-fA-F]{6}$/).default("#CF0F0F"),
+  footerNote: text(200),
+  show: external_exports.record(external_exports.string(), external_exports.boolean()).default({})
+});
+businessRouter.get("/delivery-label-template", staff, ah(async (_req, res) => {
+  const row = await queryOne(`select value from app_config where key = 'delivery_label_template'`);
+  res.json({ template: row?.value ?? null });
+}));
+businessRouter.put("/delivery-label-template", staff, ah(async (req, res) => {
+  const b = parseBody(deliveryTemplateSchema, req.body);
+  await query(
+    `insert into app_config (key, value) values ('delivery_label_template', $1::jsonb)
+     on conflict (key) do update set value = excluded.value`,
+    [JSON.stringify(b)]
+  );
+  res.json({ template: b });
+}));
+
 // server/orders.ts
 var iso2 = (v) => v instanceof Date ? v.toISOString() : v == null ? "" : String(v);
 function mapOrder(r, items, courier, whatsappNumber) {
@@ -72394,6 +72968,7 @@ function mapOrder(r, items, courier, whatsappNumber) {
     clientRequestId: r.client_request_id ?? void 0,
     customerName: r.customer_name,
     customerPhone: r.customer_phone,
+    customerCallPhone: r.customer_call_phone ?? "",
     customerEmail: r.customer_email ?? "",
     deliveryAddress: r.delivery_address,
     city: r.city,
@@ -72421,7 +72996,8 @@ function mapOrder(r, items, courier, whatsappNumber) {
       variantLabel: i.variant_label,
       unitPriceLkr: Number(i.unit_price_lkr),
       quantity: Number(i.quantity),
-      lineTotalLkr: Number(i.line_total_lkr)
+      lineTotalLkr: Number(i.line_total_lkr),
+      weightGrams: i.weight_grams != null ? Number(i.weight_grams) : null
     })),
     courier: c
   };
@@ -72430,7 +73006,11 @@ async function hydrate(rows) {
   if (rows.length === 0) return [];
   const ids = rows.map((r) => r.id);
   const [items, couriers, settings] = await Promise.all([
-    query(`select * from order_items where order_id = any($1::uuid[]) order by created_at, id`, [ids]),
+    query(
+      `select i.*, v.weight_grams from order_items i left join product_variants v on v.id = i.variant_id
+        where i.order_id = any($1::uuid[]) order by i.created_at, i.id`,
+      [ids]
+    ),
     query(`select * from courier_details where order_id = any($1::uuid[])`, [ids]),
     getSettings()
   ]);
@@ -72442,6 +73022,13 @@ async function hydrate(rows) {
       settings.whatsappNumber
     )
   );
+}
+async function getOrdersByIds(ids) {
+  if (!ids.length) return [];
+  const rows = await query(`select * from orders where id = any($1::uuid[])`, [ids]);
+  const orders = await hydrate(rows);
+  const byId = new Map(orders.map((o) => [o.id, o]));
+  return ids.map((id) => byId.get(id)).filter((o) => Boolean(o));
 }
 async function getOrder(id) {
   const row = await queryOne(`select * from orders where id = $1`, [id]);
@@ -72476,6 +73063,9 @@ async function placeOrder(input2) {
     [input2.clientRequestId || null, JSON.stringify(customer), JSON.stringify(input2.items)]
   );
   const orderId = result.r.order_id;
+  if (!result.r.duplicate && input2.customerCallPhone?.trim()) {
+    await query(`update orders set customer_call_phone = $2 where id = $1`, [orderId, input2.customerCallPhone.trim()]);
+  }
   let order = await getOrder(orderId);
   if (!order) throw new Error("Order was created but could not be loaded.");
   if (!result.r.duplicate || !order.whatsappMessage) {
@@ -72485,6 +73075,7 @@ async function placeOrder(input2) {
       orderNumber: order.orderNumber,
       customerName: order.customerName,
       customerPhone: order.customerPhone,
+      customerCallPhone: order.customerCallPhone,
       deliveryAddress: order.deliveryAddress,
       city: order.city,
       district: order.district,
@@ -72518,9 +73109,9 @@ function buildOrderWhere(f) {
   }
   if (f.q) {
     params.push(`%${f.q.replace(/[%_\\]/g, (m) => "\\" + m)}%`);
-    const n = params.length;
+    const n2 = params.length;
     where.push(
-      `(order_number ilike $${n} or customer_name ilike $${n} or customer_phone ilike $${n} or city ilike $${n} or district ilike $${n})`
+      `(order_number ilike $${n2} or customer_name ilike $${n2} or customer_phone ilike $${n2} or customer_call_phone ilike $${n2} or city ilike $${n2} or district ilike $${n2})`
     );
   }
   if (f.from) {
@@ -72557,7 +73148,8 @@ async function exportOrdersCsv(f) {
     "Status",
     "Payment",
     "Customer",
-    "Phone",
+    "WhatsApp",
+    "Call",
     "Address",
     "City",
     "District",
@@ -72578,6 +73170,7 @@ async function exportOrdersCsv(f) {
       o.paymentStatus,
       o.customerName,
       o.customerPhone,
+      o.customerCallPhone,
       o.deliveryAddress,
       o.city,
       o.district,
@@ -72680,10 +73273,10 @@ async function dashboard() {
 }
 
 // server/routes-admin.ts
-var adminRouter = (0, import_express.Router)();
-var uuid3 = external_exports.string().uuid();
-function idParam(v) {
-  if (!uuid3.safeParse(v).success) throw new HttpError(404, "Not found.");
+var adminRouter = (0, import_express2.Router)();
+var uuid5 = external_exports.string().uuid();
+function idParam2(v) {
+  if (!uuid5.safeParse(v).success) throw new HttpError(404, "Not found.");
   return v;
 }
 var slugify2 = (s) => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -72747,9 +73340,9 @@ adminRouter.post("/auth/sessions/revoke-others", requireAdmin(), ah(async (req, 
   await query(`delete from admin_sessions where admin_id = $1 and id <> $2`, [req.admin.id, req.sessionId]);
   res.json({ ok: true });
 }));
-var staff = requireAdmin();
-var owner = requireAdmin({ role: "owner" });
-adminRouter.get("/dashboard", staff, ah(async (_req, res) => {
+var staff2 = requireAdmin();
+var owner2 = requireAdmin({ role: "owner" });
+adminRouter.get("/dashboard", staff2, ah(async (_req, res) => {
   res.json({ ...await dashboard(), emailConfigured: isEmailConfigured() });
 }));
 var orderStatus = external_exports.enum(["pending_whatsapp", "confirmed", "processing", "packed", "dispatched", "delivered", "cancelled"]);
@@ -72761,36 +73354,43 @@ var listQuery = external_exports.object({
   page: external_exports.coerce.number().int().min(1).max(1e4).optional().default(1),
   pageSize: external_exports.coerce.number().int().min(5).max(100).optional().default(25)
 });
-adminRouter.get("/orders", staff, ah(async (req, res) => {
+adminRouter.get("/orders", staff2, ah(async (req, res) => {
   const f = parseBody(listQuery, req.query, "Invalid filter.");
   res.json({ ...await listOrders(f), page: f.page, pageSize: f.pageSize });
 }));
-adminRouter.get("/orders/export.csv", staff, ah(async (req, res) => {
+adminRouter.get("/orders/export.csv", staff2, ah(async (req, res) => {
   const f = parseBody(listQuery, req.query, "Invalid filter.");
   const csv = await exportOrdersCsv(f);
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader("Content-Disposition", `attachment; filename="abhee-orders-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.csv"`);
   res.send(csv);
 }));
-adminRouter.get("/orders/:id", staff, ah(async (req, res) => {
-  const order = await getOrder(idParam(req.params.id));
+adminRouter.get("/orders/by-ids", staff2, ah(async (req, res) => {
+  const ids = String(req.query.ids ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (!ids.length || ids.length > 100 || ids.some((i) => !uuid5.safeParse(i).success)) {
+    throw new HttpError(400, "Pick between 1 and 100 orders.");
+  }
+  res.json({ orders: await getOrdersByIds(Array.from(new Set(ids))) });
+}));
+adminRouter.get("/orders/:id", staff2, ah(async (req, res) => {
+  const order = await getOrder(idParam2(req.params.id));
   if (!order) throw new HttpError(404, "Order not found.");
   res.json({ order });
 }));
-adminRouter.post("/orders/:id/status", staff, ah(async (req, res) => {
-  const id = idParam(req.params.id);
+adminRouter.post("/orders/:id/status", staff2, ah(async (req, res) => {
+  const id = idParam2(req.params.id);
   const body = parseBody(external_exports.object({ status: orderStatus, note: external_exports.string().trim().max(300).optional().default("") }), req.body);
   await setOrderStatus(id, body.status, body.note, req.admin.name || req.admin.email);
   res.json({ order: await getOrder(id) });
 }));
-adminRouter.post("/orders/:id/payment", staff, ah(async (req, res) => {
-  const id = idParam(req.params.id);
+adminRouter.post("/orders/:id/payment", staff2, ah(async (req, res) => {
+  const id = idParam2(req.params.id);
   const body = parseBody(external_exports.object({ paymentStatus: external_exports.enum(["unpaid", "paid", "refunded"]) }), req.body);
   if (!await setPaymentStatus(id, body.paymentStatus, req.admin.name || req.admin.email)) throw new HttpError(404, "Order not found.");
   res.json({ order: await getOrder(id) });
 }));
-adminRouter.put("/orders/:id/courier", staff, ah(async (req, res) => {
-  const id = idParam(req.params.id);
+adminRouter.put("/orders/:id/courier", staff2, ah(async (req, res) => {
+  const id = idParam2(req.params.id);
   const body = parseBody(
     external_exports.object({
       courierCompany: external_exports.string().trim().max(120).default(""),
@@ -72804,22 +73404,22 @@ adminRouter.put("/orders/:id/courier", staff, ah(async (req, res) => {
   if (!await updateCourier(id, body)) throw new HttpError(404, "Order not found.");
   res.json({ order: await getOrder(id) });
 }));
-adminRouter.put("/orders/:id/notes", staff, ah(async (req, res) => {
-  const id = idParam(req.params.id);
+adminRouter.put("/orders/:id/notes", staff2, ah(async (req, res) => {
+  const id = idParam2(req.params.id);
   const body = parseBody(external_exports.object({ internalNotes: external_exports.string().max(2e3) }), req.body);
   if (!await updateInternalNotes(id, body.internalNotes.trim())) throw new HttpError(404, "Order not found.");
   res.json({ order: await getOrder(id) });
 }));
-adminRouter.get("/products", staff, ah(async (_req, res) => {
+adminRouter.get("/products", staff2, ah(async (_req, res) => {
   const [products, categories] = await Promise.all([listProducts({ admin: true }), listCategories(true)]);
   res.json({ products, categories });
 }));
-adminRouter.get("/products/:id", staff, ah(async (req, res) => {
-  const [product] = await listProducts({ admin: true, ids: [idParam(req.params.id)] });
+adminRouter.get("/products/:id", staff2, ah(async (req, res) => {
+  const [product] = await listProducts({ admin: true, ids: [idParam2(req.params.id)] });
   if (!product) throw new HttpError(404, "Product not found.");
   res.json({ product });
 }));
-var money = external_exports.coerce.number().min(0, "Must be 0 or more.").max(1e6);
+var money2 = external_exports.coerce.number().min(0, "Must be 0 or more.").max(1e6);
 var productSchema = external_exports.object({
   categoryId: external_exports.string().uuid("Choose a category."),
   name: external_exports.string().trim().min(2, "Enter a product name.").max(160),
@@ -72841,8 +73441,8 @@ var productSchema = external_exports.object({
       id: external_exports.string().uuid().optional(),
       label: external_exports.string().trim().min(1, "Enter a size label.").max(60),
       weightGrams: external_exports.coerce.number().int("Whole grams only.").min(1, "Enter the weight.").max(1e5),
-      priceLkr: money,
-      compareAtPriceLkr: money.nullable().optional(),
+      priceLkr: money2,
+      compareAtPriceLkr: money2.nullable().optional(),
       sku: external_exports.string().trim().min(1, "Enter a code.").max(80),
       stockQuantity: external_exports.coerce.number().int("Whole numbers only.").min(0, "Cannot be negative.").max(1e6),
       isAvailable: external_exports.boolean().default(true)
@@ -72878,36 +73478,36 @@ async function saveProduct(id, raw) {
   const [product] = await listProducts({ admin: true, ids: [row.id] });
   return product;
 }
-adminRouter.post("/products", staff, ah(async (req, res) => {
+adminRouter.post("/products", staff2, ah(async (req, res) => {
   res.status(201).json({ product: await saveProduct(null, req.body) });
 }));
-adminRouter.put("/products/:id", staff, ah(async (req, res) => {
-  const id = idParam(req.params.id);
+adminRouter.put("/products/:id", staff2, ah(async (req, res) => {
+  const id = idParam2(req.params.id);
   const exists = await queryOne(`select 1 from products where id = $1`, [id]);
   if (!exists) throw new HttpError(404, "Product not found.");
   res.json({ product: await saveProduct(id, req.body) });
 }));
-adminRouter.patch("/products/:id/visibility", staff, ah(async (req, res) => {
-  const id = idParam(req.params.id);
+adminRouter.patch("/products/:id/visibility", staff2, ah(async (req, res) => {
+  const id = idParam2(req.params.id);
   const body = parseBody(external_exports.object({ isAvailable: external_exports.boolean() }), req.body);
   const rows = await query(`update products set is_available = $2 where id = $1 returning id`, [id, body.isAvailable]);
   if (!rows.length) throw new HttpError(404, "Product not found.");
   res.json({ ok: true });
 }));
-adminRouter.delete("/products/:id", staff, ah(async (req, res) => {
-  const id = idParam(req.params.id);
+adminRouter.delete("/products/:id", staff2, ah(async (req, res) => {
+  const id = idParam2(req.params.id);
   const rows = await query(`delete from products where id = $1 returning id`, [id]);
   if (!rows.length) throw new HttpError(404, "Product not found.");
   res.json({ ok: true });
 }));
-adminRouter.patch("/variants/:id/stock", staff, ah(async (req, res) => {
-  const id = idParam(req.params.id);
+adminRouter.patch("/variants/:id/stock", staff2, ah(async (req, res) => {
+  const id = idParam2(req.params.id);
   const body = parseBody(external_exports.object({ stockQuantity: external_exports.coerce.number().int().min(0).max(1e6) }), req.body);
   const rows = await query(`update product_variants set stock_quantity = $2 where id = $1 returning id`, [id, body.stockQuantity]);
   if (!rows.length) throw new HttpError(404, "Size not found.");
   res.json({ ok: true });
 }));
-adminRouter.get("/categories", staff, ah(async (_req, res) => {
+adminRouter.get("/categories", staff2, ah(async (_req, res) => {
   const rows = await query(
     `select c.*, (select count(*)::int from products p where p.category_id = c.id) as product_count
        from categories c order by sort_order, name`
@@ -72957,21 +73557,21 @@ async function saveCategory(id, raw) {
   if (!row) throw new HttpError(404, "Category not found.");
   return row.id;
 }
-adminRouter.post("/categories", staff, ah(async (req, res) => {
+adminRouter.post("/categories", staff2, ah(async (req, res) => {
   res.status(201).json({ id: await saveCategory(null, req.body) });
 }));
-adminRouter.put("/categories/:id", staff, ah(async (req, res) => {
-  res.json({ id: await saveCategory(idParam(req.params.id), req.body) });
+adminRouter.put("/categories/:id", staff2, ah(async (req, res) => {
+  res.json({ id: await saveCategory(idParam2(req.params.id), req.body) });
 }));
-adminRouter.delete("/categories/:id", staff, ah(async (req, res) => {
-  const id = idParam(req.params.id);
+adminRouter.delete("/categories/:id", staff2, ah(async (req, res) => {
+  const id = idParam2(req.params.id);
   const used = await queryOne(`select count(*)::int as n from products where category_id = $1`, [id]);
   if (used && used.n > 0) throw new HttpError(409, `Move or delete the ${used.n} product(s) in this category first.`);
   const rows = await query(`delete from categories where id = $1 returning id`, [id]);
   if (!rows.length) throw new HttpError(404, "Category not found.");
   res.json({ ok: true });
 }));
-adminRouter.get("/messages", staff, ah(async (req, res) => {
+adminRouter.get("/messages", staff2, ah(async (req, res) => {
   const f = parseBody(external_exports.object({ filter: external_exports.enum(["all", "unread"]).default("all"), page: external_exports.coerce.number().int().min(1).default(1) }), req.query);
   const where = f.filter === "unread" ? "where not is_read" : "";
   const [rows, total] = await Promise.all([
@@ -72985,18 +73585,18 @@ adminRouter.get("/messages", staff, ah(async (req, res) => {
     pageSize: 30
   });
 }));
-adminRouter.patch("/messages/:id", staff, ah(async (req, res) => {
+adminRouter.patch("/messages/:id", staff2, ah(async (req, res) => {
   const body = parseBody(external_exports.object({ isRead: external_exports.boolean() }), req.body);
-  const rows = await query(`update contact_messages set is_read = $2 where id = $1 returning id`, [idParam(req.params.id), body.isRead]);
+  const rows = await query(`update contact_messages set is_read = $2 where id = $1 returning id`, [idParam2(req.params.id), body.isRead]);
   if (!rows.length) throw new HttpError(404, "Message not found.");
   res.json({ ok: true });
 }));
-adminRouter.delete("/messages/:id", staff, ah(async (req, res) => {
-  const rows = await query(`delete from contact_messages where id = $1 returning id`, [idParam(req.params.id)]);
+adminRouter.delete("/messages/:id", staff2, ah(async (req, res) => {
+  const rows = await query(`delete from contact_messages where id = $1 returning id`, [idParam2(req.params.id)]);
   if (!rows.length) throw new HttpError(404, "Message not found.");
   res.json({ ok: true });
 }));
-adminRouter.get("/settings", staff, ah(async (_req, res) => {
+adminRouter.get("/settings", staff2, ah(async (_req, res) => {
   res.json({ settings: await getSettings() });
 }));
 var url2 = external_exports.string().trim().max(300).refine((v) => v === "" || /^https:\/\//.test(v), "Use a full https:// link.");
@@ -73004,11 +73604,11 @@ var settingsSchema = external_exports.object({
   brandName: external_exports.string().trim().min(2).max(120),
   logoUrl: external_exports.string().trim().max(600),
   whatsappNumber: external_exports.string().trim().max(30).refine((v) => v.replace(/\D/g, "").length >= 9, "Enter the WhatsApp number with country code, e.g. 94770062303."),
-  phoneNumber: external_exports.string().trim().max(40),
+  phoneNumber: external_exports.string().trim().max(40).refine((v) => v.replace(/\D/g, "").length >= 9, "Enter the phone number customers can call, e.g. 0770062303."),
   email: external_exports.string().trim().email("Enter a valid email.").max(160),
   businessAddress: external_exports.string().trim().max(300),
-  deliveryChargeLkr: money,
-  freeDeliveryThresholdLkr: money.nullable(),
+  deliveryChargeLkr: money2,
+  freeDeliveryThresholdLkr: money2.nullable(),
   deliveryNote: external_exports.string().trim().max(160),
   announcementBar: external_exports.string().trim().max(400),
   heroHeadline: external_exports.string().trim().max(160),
@@ -73021,7 +73621,7 @@ var settingsSchema = external_exports.object({
   aboutStory: external_exports.string().trim().max(5e3),
   ordersEnabled: external_exports.boolean()
 });
-adminRouter.put("/settings", owner, ah(async (req, res) => {
+adminRouter.put("/settings", owner2, ah(async (req, res) => {
   const s = parseBody(settingsSchema, req.body);
   const row = await queryOne(
     `update site_settings set brand_name=$1, logo_url=$2, whatsapp_number=$3, phone_number=$4, email=$5, business_address=$6,
@@ -73053,7 +73653,7 @@ adminRouter.put("/settings", owner, ah(async (req, res) => {
   );
   res.json({ settings: mapSettings(row) });
 }));
-adminRouter.get("/users", owner, ah(async (_req, res) => {
+adminRouter.get("/users", owner2, ah(async (_req, res) => {
   const rows = await query(`select id, email, name, role, is_active, must_change_password, last_login_at, created_at from admin_users order by created_at`);
   res.json({
     users: rows.map((r) => ({
@@ -73068,7 +73668,7 @@ adminRouter.get("/users", owner, ah(async (_req, res) => {
     }))
   });
 }));
-adminRouter.post("/users", owner, ah(async (req, res) => {
+adminRouter.post("/users", owner2, ah(async (req, res) => {
   const body = parseBody(
     external_exports.object({ email: external_exports.string().trim().toLowerCase().email("Enter a valid email.").max(160), name: external_exports.string().trim().min(1, "Enter a name.").max(80), role: external_exports.enum(["owner", "staff"]) }),
     req.body
@@ -73084,8 +73684,8 @@ async function ownersLeftAfter(excludeId) {
   const r = await queryOne(`select count(*)::int as n from admin_users where role = 'owner' and is_active and id <> $1`, [excludeId]);
   return r?.n ?? 0;
 }
-adminRouter.patch("/users/:id", owner, ah(async (req, res) => {
-  const id = idParam(req.params.id);
+adminRouter.patch("/users/:id", owner2, ah(async (req, res) => {
+  const id = idParam2(req.params.id);
   const body = parseBody(external_exports.object({ role: external_exports.enum(["owner", "staff"]).optional(), isActive: external_exports.boolean().optional(), name: external_exports.string().trim().min(1).max(80).optional() }), req.body);
   if (id === req.admin.id && (body.isActive === false || body.role === "staff")) {
     throw new HttpError(400, "You cannot switch off or downgrade your own account.");
@@ -73102,8 +73702,8 @@ adminRouter.patch("/users/:id", owner, ah(async (req, res) => {
   if (body.isActive === false) await query(`delete from admin_sessions where admin_id = $1`, [id]);
   res.json({ ok: true });
 }));
-adminRouter.post("/users/:id/reset-password", owner, ah(async (req, res) => {
-  const id = idParam(req.params.id);
+adminRouter.post("/users/:id/reset-password", owner2, ah(async (req, res) => {
+  const id = idParam2(req.params.id);
   if (id === req.admin.id) throw new HttpError(400, 'Use "Change password" for your own account.');
   const tempPassword = generateTempPassword();
   const rows = await query(
@@ -73114,8 +73714,8 @@ adminRouter.post("/users/:id/reset-password", owner, ah(async (req, res) => {
   await query(`delete from admin_sessions where admin_id = $1`, [id]);
   res.json({ tempPassword });
 }));
-adminRouter.delete("/users/:id", owner, ah(async (req, res) => {
-  const id = idParam(req.params.id);
+adminRouter.delete("/users/:id", owner2, ah(async (req, res) => {
+  const id = idParam2(req.params.id);
   if (id === req.admin.id) throw new HttpError(400, "You cannot delete your own account.");
   if (await ownersLeftAfter(id) === 0) throw new HttpError(400, "The store needs at least one active owner.");
   const rows = await query(`delete from admin_users where id = $1 returning id`, [id]);
@@ -73123,7 +73723,7 @@ adminRouter.delete("/users/:id", owner, ah(async (req, res) => {
   res.json({ ok: true });
 }));
 var MIME_EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
-adminRouter.post("/uploads", staff, rateLimit("upload", 30, 6e4), ah(async (req, res) => {
+adminRouter.post("/uploads", staff2, rateLimit("upload", 30, 6e4), ah(async (req, res) => {
   const supabaseUrl = process.env.SUPABASE_URL?.trim();
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!supabaseUrl || !serviceKey) {
@@ -73146,22 +73746,26 @@ adminRouter.post("/uploads", staff, rateLimit("upload", 30, 6e4), ah(async (req,
   const { data } = sb.storage.from("product-images").getPublicUrl(path2);
   res.status(201).json({ url: data.publicUrl });
 }));
+adminRouter.use(businessRouter);
 
 // server/routes-public.ts
-var import_express2 = __toESM(require_express2(), 1);
-var publicRouter = (0, import_express2.Router)();
+var import_express3 = __toESM(require_express2(), 1);
+var publicRouter = (0, import_express3.Router)();
 publicRouter.get("/health", ah(async (_req, res) => {
   let db = "not_configured";
+  let diagnostic;
   if (isDbConfigured()) {
     try {
       await query("select 1");
       db = "ok";
-    } catch {
+    } catch (err) {
       db = "error";
+      diagnostic = dbErrorDiagnostic(err);
+      console.error("Health check: database connection failed", diagnostic, err);
     }
   }
   res.setHeader("Cache-Control", "no-store");
-  res.json({ ok: db !== "error", database: db });
+  res.json({ ok: db !== "error", database: db, ...diagnostic ? { diagnostic } : {} });
 }));
 publicRouter.get("/bootstrap", ah(async (_req, res) => {
   const [settings, categories, products] = await Promise.all([
@@ -73183,6 +73787,7 @@ var orderSchema = external_exports.object({
   clientRequestId: external_exports.string().trim().min(8).max(120).optional(),
   customerName: external_exports.string().trim().min(2, "Enter your full name.").max(120),
   customerPhone: phone,
+  customerCallPhone: external_exports.string({ error: "Enter a second number we can call." }).pipe(phone),
   customerEmail: external_exports.string().trim().email("Enter a valid email or leave it empty.").max(160).optional().or(external_exports.literal("")),
   deliveryAddress: external_exports.string().trim().min(5, "Enter your full delivery address.").max(300),
   city: external_exports.string().trim().min(2, "Enter your city.").max(80),
@@ -73230,7 +73835,7 @@ publicRouter.post("/contact", rateLimit("contact", 5, 6e4), ah(async (req, res) 
 
 // server.ts
 import_dotenv.default.config({ quiet: true });
-var app = (0, import_express3.default)();
+var app = (0, import_express4.default)();
 app.set("trust proxy", process.env.VERCEL || process.env.TRUST_PROXY === "true" ? 1 : false);
 app.disable("x-powered-by");
 var PORT = Number(process.env.PORT || 3e3);
@@ -73242,7 +73847,7 @@ app.use((req, res, next) => {
   if (req.path.startsWith("/api/")) res.setHeader("Cache-Control", "no-store");
   next();
 });
-app.use("/api", import_express3.default.json({ limit: "4mb", strict: true }));
+app.use("/api", import_express4.default.json({ limit: "4mb", strict: true }));
 app.use("/api", sameOriginOnly);
 app.use("/api/admin", adminRouter);
 app.use("/api", publicRouter);
@@ -73289,7 +73894,7 @@ async function startServer() {
   const isProd = process.env.NODE_ENV === "production" && fs.existsSync(path.join(distDir, "index.html"));
   app.get(["/admin", "/admin/*"], (_req, res) => res.redirect(302, "/control-panel"));
   if (isProd) {
-    app.use(import_express3.default.static(distDir, { index: false }));
+    app.use(import_express4.default.static(distDir, { index: false }));
     app.get(["/control-panel", "/control-panel/*"], (_req, res) => {
       res.setHeader("X-Robots-Tag", "noindex, nofollow");
       res.sendFile(path.join(distDir, "admin.html"));

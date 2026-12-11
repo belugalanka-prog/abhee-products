@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { buildWhatsAppUrl } from '../lib/whatsapp';
+import { buildWhatsAppUrl, formatPhoneDisplay, phoneHref } from '../lib/whatsapp';
 
 export function ContactPage() {
   const { settings } = useStore();
@@ -69,7 +69,7 @@ export function ContactPage() {
                 Fastest Reply: WhatsApp
               </h2>
               <p className="text-sm text-[#3F332E] mt-1">
-                WhatsApp Number: <strong>{settings?.phoneNumber || '077 006 2303'}</strong>
+                WhatsApp Number: <strong>{formatPhoneDisplay(settings?.whatsappNumber) || '077 006 2303'}</strong>
               </p>
               {whatsappUrl && (
                 <a
@@ -88,10 +88,10 @@ export function ContactPage() {
               <div className="flex items-start gap-3">
                 <Phone className="w-5 h-5 text-[#CF0F0F] shrink-0 mt-0.5" />
                 <div>
-                  <div className="font-heading text-xs font-bold uppercase tracking-wider text-[#6B5B53]">Phone</div>
-                  <div className="font-heading text-sm font-bold text-[#181210]">
-                    {settings?.phoneNumber || '077 006 2303'}
-                  </div>
+                  <div className="font-heading text-xs font-bold uppercase tracking-wider text-[#6B5B53]">Call us</div>
+                  <a href={phoneHref(settings?.phoneNumber || '0770062303')} className="block font-heading text-sm font-bold text-[#181210] hover:text-[#CF0F0F] transition-colors">
+                    {formatPhoneDisplay(settings?.phoneNumber) || '077 006 2303'}
+                  </a>
                 </div>
               </div>
 

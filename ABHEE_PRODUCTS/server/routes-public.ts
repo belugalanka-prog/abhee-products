@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { validateCheckoutInput } from '../src/lib/whatsapp';
 import { getProductBySlug, getSettings, listCategories, listProducts } from './catalog';
-import { isDbConfigured, query } from './db';
+import { dbErrorDiagnostic, isDbConfigured, query } from './db';
 import { sendContactEmail, sendNewOrderEmail } from './email';
 import { ah, HttpError, parseBody, rateLimit } from './http';
 import { markWhatsappOpened, placeOrder } from './orders';
@@ -11,16 +11,20 @@ export const publicRouter = Router();
 
 publicRouter.get('/health', ah(async (_req, res) => {
   let db = 'not_configured';
+  let diagnostic: ReturnType<typeof dbErrorDiagnostic> | undefined;
   if (isDbConfigured()) {
     try {
       await query('select 1');
       db = 'ok';
-    } catch {
+    } catch (err) {
       db = 'error';
+      diagnostic = dbErrorDiagnostic(err);
+      // Full detail goes to the server log (Vercel > Project > Logs), never to the browser.
+      console.error('Health check: database connection failed', diagnostic, err);
     }
   }
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ ok: db !== 'error', database: db });
+  res.json({ ok: db !== 'error', database: db, ...(diagnostic ? { diagnostic } : {}) });
 }));
 
 publicRouter.get('/bootstrap', ah(async (_req, res) => {

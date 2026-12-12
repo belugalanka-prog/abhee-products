@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
   ChevronDown,
+  ChevronRight,
+  Home,
   Menu,
   MessageCircle,
   Search,
@@ -45,6 +47,21 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
   useScrollReveal(mainRef, location.pathname);
 
   const isHome = location.pathname === '/';
+  // A "Home / This page" trail on inner pages, so any page leads back to the home page in one tap.
+  // Product pages carry their own full breadcrumb, and the policy pages their own "Back to home".
+  const trailLabel = (() => {
+    const path = location.pathname.replace(/\/+$/, '');
+    if (path === '/shop') return 'All Products';
+    if (path === '/cart') return 'Cart';
+    if (path === '/checkout') return 'Checkout';
+    if (path === '/about') return 'Our Story';
+    if (path === '/contact') return 'Contact';
+    if (path.startsWith('/category/')) {
+      const slug = decodeURIComponent(path.slice('/category/'.length));
+      return categories.find((c) => c.slug === slug)?.name || 'Spices';
+    }
+    return null;
+  })();
 
   useEffect(() => {
     let lastY = window.scrollY;
@@ -148,6 +165,15 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
             aria-label="Primary navigation"
             className="hidden lg:flex items-center gap-8 font-heading text-sm font-semibold text-[#181210]"
           >
+            <Link
+              to="/"
+              aria-current={isHome ? 'page' : undefined}
+              className={`py-2 whitespace-nowrap shrink-0 hover:text-[#CF0F0F] transition-colors relative group ${isHome ? 'text-[#CF0F0F]' : ''}`}
+            >
+              Home
+              <span className={`absolute left-0 bottom-1 h-0.5 bg-[#CF0F0F] transition-all duration-200 group-hover:w-full ${isHome ? 'w-full' : 'w-0'}`} />
+            </Link>
+
             <div className="relative" onMouseEnter={openMega}>
               <button
                 type="button"
@@ -378,6 +404,27 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <main ref={mainRef} className="flex-1">
         <div key={location.pathname} className="abhee-page-enter">
+          {trailLabel && (
+            <div className="bg-[#FFFDF7] border-b border-[#181210]/6">
+              <nav
+                aria-label="Breadcrumb"
+                data-no-reveal
+                className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1.5 text-xs font-heading text-[#6B5B53] min-h-11"
+              >
+                <Link
+                  to="/"
+                  className="abhee-tap inline-flex items-center gap-1.5 font-bold text-[#181210] hover:text-[#CF0F0F] transition-colors"
+                >
+                  <Home className="w-3.5 h-3.5" aria-hidden="true" />
+                  Home
+                </Link>
+                <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span aria-current="page" className="font-semibold text-[#181210]/70 truncate">
+                  {trailLabel}
+                </span>
+              </nav>
+            </div>
+          )}
           {children}
         </div>
       </main>
@@ -434,6 +481,11 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                 Explore
               </h3>
               <ul className="space-y-2.5 text-sm text-white/80">
+                <li>
+                  <Link to="/" className="hover:text-[#FFE52A] transition-colors">
+                    Home
+                  </Link>
+                </li>
                 <li>
                   <Link to="/shop" className="hover:text-[#FFE52A] transition-colors">
                     All Spices

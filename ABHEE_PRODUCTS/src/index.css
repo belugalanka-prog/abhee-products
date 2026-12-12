@@ -196,3 +196,29 @@ html {
   text-size-adjust: 100%;
   -webkit-text-size-adjust: 100%;
 }
+
+/* ---------- Hero spice pattern: faded line-art tile, drifts very slowly (3 min per loop), static under reduced motion ---------- */
+.abhee-spice-pattern {
+  background-image: url('/patterns/spice-tile.svg');
+  background-size: 260px 260px;
+  background-repeat: repeat;
+  opacity: 0.09;
+  /* Fade out behind the headline so the copy stays crisp. */
+  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 30% 50%, transparent 0%, rgba(0, 0, 0, 0.55) 45%, #000 80%);
+  mask-image: radial-gradient(ellipse 70% 80% at 30% 50%, transparent 0%, rgba(0, 0, 0, 0.55) 45%, #000 80%);
+}
+
+@keyframes abhee-spice-drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 260px -260px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .abhee-spice-pattern {
+    animation: abhee-spice-drift 180s linear infinite;
+  }
+}

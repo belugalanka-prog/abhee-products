@@ -203,7 +203,9 @@ export function HomePage() {
         onMouseLeave={() => setTilt({ x: 0, y: 0 })}
         className={`relative bg-gradient-to-br ${slide.bgClass} text-white transition-colors duration-700 ease-in-out`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+        {/* Faded spice line-art that drifts slowly behind the hero (still under reduced motion). */}
+        <div aria-hidden="true" className="abhee-spice-pattern pointer-events-none absolute inset-0 overflow-hidden" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
             {/* Left Copy Column */}
             <div className="lg:col-span-6 z-10">

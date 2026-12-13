@@ -2,12 +2,14 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { Calculator, ExternalLink, FolderTree, LayoutDashboard, LogOut, Mail, Menu, Package, Printer, Settings, ShoppingBag, Truck, UserCircle, Users, Wallet, Wheat, X } from 'lucide-react';
 import { useAuth } from './auth';
+import { useAdminHeartbeat } from './live';
 
 const LOGO = '/assets/aistudio/logo-01_23ab6ee5.png';
 
 export function AdminLayout({ children }: { children: ReactNode }) {
   const { admin, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  useAdminHeartbeat();
   const location = useLocation();
   useEffect(() => setOpen(false), [location.pathname]);
 

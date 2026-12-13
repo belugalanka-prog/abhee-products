@@ -7,6 +7,7 @@ import { listCategories, listProducts } from './server/catalog';
 import { ah, errorHandler } from './server/http';
 import { adminRouter } from './server/routes-admin';
 import { publicRouter } from './server/routes-public';
+import { presenceRouter } from './server/presence';
 
 dotenv.config({ quiet: true });
 
@@ -28,6 +29,7 @@ app.use((req, res, next) => {
 app.use('/api', express.json({ limit: '4mb', strict: true }));
 app.use('/api', sameOriginOnly);
 app.use('/api/admin', adminRouter);
+app.use('/api', presenceRouter);
 app.use('/api', publicRouter);
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'API route not found.' });

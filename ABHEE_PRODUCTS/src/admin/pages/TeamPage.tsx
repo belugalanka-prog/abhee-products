@@ -4,6 +4,7 @@ import { api, ApiError, errorMessage } from '../api';
 import { useAuth } from '../auth';
 import { formatDateTime } from '../format';
 import { useApi, useFlash } from '../hooks';
+import { lastSeenText, OnlineDot, usePresence } from '../live';
 import { Alert, Badge, Button, Card, ConfirmDialog, Dialog, Field, PageHeader, Select, Spinner, TextInput } from '../ui';
 
 interface User {
@@ -19,6 +20,8 @@ interface User {
 export function TeamPage() {
   const { admin } = useAuth();
   const { data, error, loading, reload } = useApi<{ users: User[] }>('/users');
+  const { data: presence } = usePresence();
+  const seen = new Map((presence?.team ?? []).map((t) => [t.id, t]));
   const [adding, setAdding] = useState(false);
   const [temp, setTemp] = useState<{ email: string; password: string } | null>(null);
   const [confirm, setConfirm] = useState<{ user: User; action: 'reset' | 'delete' } | null>(null);
@@ -77,12 +80,16 @@ export function TeamPage() {
           <ul className="divide-y divide-abhee-line -my-2">
             {data?.users.map((u) => (
               <li key={u.id} className="flex flex-wrap items-center gap-3 py-3">
+                <OnlineDot online={Boolean(seen.get(u.id)?.online)} />
                 <div className="flex-1 min-w-0">
                   <p className="font-heading font-extrabold truncate">
                     {u.name || u.email} {u.id === admin?.id && <Badge tone="blue">You</Badge>} {!u.isActive && <Badge tone="gray">Switched off</Badge>}
                     {u.mustChangePassword && u.isActive && <Badge tone="amber">Has temporary password</Badge>}
                   </p>
                   <p className="text-xs text-abhee-muted truncate">
+                    {seen.get(u.id) && u.isActive && (
+                      <span className={seen.get(u.id)!.online ? 'font-bold text-[#15803D]' : ''}>{lastSeenText(seen.get(u.id)!)} · </span>
+                    )}
                     {u.email} · last sign-in {u.lastLoginAt ? formatDateTime(u.lastLoginAt) : 'never'}
                   </p>
                 </div>

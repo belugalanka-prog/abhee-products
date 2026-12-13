@@ -21523,7 +21523,7 @@ var require_application = __commonJS({
   "node_modules/express/lib/application.js"(exports, module) {
     "use strict";
     var finalhandler = require_finalhandler();
-    var Router4 = require_router();
+    var Router5 = require_router();
     var methods = require_methods();
     var middleware = require_init();
     var query2 = require_query();
@@ -21588,7 +21588,7 @@ var require_application = __commonJS({
     };
     app2.lazyrouter = function lazyrouter() {
       if (!this._router) {
-        this._router = new Router4({
+        this._router = new Router5({
           caseSensitive: this.enabled("case sensitive routing"),
           strict: this.enabled("strict routing")
         });
@@ -23461,7 +23461,7 @@ var require_express = __commonJS({
     var mixin = require_merge_descriptors();
     var proto = require_application();
     var Route = require_route();
-    var Router4 = require_router();
+    var Router5 = require_router();
     var req = require_request();
     var res = require_response();
     exports = module.exports = createApplication;
@@ -23484,7 +23484,7 @@ var require_express = __commonJS({
     exports.request = req;
     exports.response = res;
     exports.Route = Route;
-    exports.Router = Router4;
+    exports.Router = Router5;
     exports.json = bodyParser.json;
     exports.query = require_query();
     exports.raw = bodyParser.raw;
@@ -43104,7 +43104,7 @@ var require_main4 = __commonJS({
 });
 
 // server.ts
-var import_express4 = __toESM(require_express2(), 1);
+var import_express5 = __toESM(require_express2(), 1);
 var import_dotenv = __toESM(require_main(), 1);
 import fs from "node:fs";
 import path from "node:path";
@@ -44248,7 +44248,7 @@ function errorHandler(err, _req, res, _next) {
 }
 
 // server/routes-admin.ts
-var import_express2 = __toESM(require_express2(), 1);
+var import_express3 = __toESM(require_express2(), 1);
 import crypto3 from "node:crypto";
 
 // node_modules/zod/v4/classic/external.js
@@ -72950,6 +72950,115 @@ businessRouter.put("/delivery-label-template", staff, ah(async (req, res) => {
   res.json({ template: b });
 }));
 
+// server/presence.ts
+var import_express2 = __toESM(require_express2(), 1);
+var ONLINE_SECONDS = 120;
+var KEEP_VISITOR_DAYS = 7;
+function isMissingTable(err) {
+  const code = err?.code;
+  return code === "42P01" || code === "42703";
+}
+var BOT_UA = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|lighthouse|headless|monitor|curl|wget/i;
+var pingSchema = external_exports.object({
+  id: external_exports.string().regex(/^[A-Za-z0-9_-]{16,64}$/),
+  path: external_exports.string().max(300).optional().default("/")
+});
+var presenceRouter = (0, import_express2.Router)();
+presenceRouter.post("/presence", rateLimit("presence", 12, 6e4), ah(async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const parsed = pingSchema.safeParse(req.body);
+  const ua = String(req.headers["user-agent"] ?? "");
+  if (!parsed.success || !isDbConfigured() || !ua || BOT_UA.test(ua)) {
+    res.status(204).end();
+    return;
+  }
+  const path2 = (parsed.data.path.split(/[?#]/)[0] || "/").slice(0, 200);
+  try {
+    await query(
+      `insert into site_visitors (visitor_id, path, first_seen_at, last_seen_at)
+       values ($1, $2, now(), now())
+       on conflict (visitor_id) do update set path = excluded.path, last_seen_at = now()`,
+      [parsed.data.id, path2]
+    );
+    if (Math.random() < 0.01) {
+      void query(`delete from site_visitors where last_seen_at < now() - make_interval(days => $1)`, [KEEP_VISITOR_DAYS]).catch(() => void 0);
+    }
+  } catch (err) {
+    if (!isMissingTable(err)) console.error("Visitor heartbeat failed:", err);
+  }
+  res.status(204).end();
+}));
+async function presenceSummary(includeTeam) {
+  const empty = {
+    needsUpgrade: false,
+    onlineWindowSeconds: ONLINE_SECONDS,
+    visitors: { now: 0, lastHour: 0, today: 0, pages: [] },
+    team: null
+  };
+  try {
+    const [counts] = await query(
+      `select count(*) filter (where last_seen_at > now() - make_interval(secs => $1))::int as now,
+              count(*) filter (where last_seen_at > now() - interval '1 hour')::int as last_hour,
+              count(*) filter (where last_seen_at >= (date_trunc('day', now() at time zone 'Asia/Colombo') at time zone 'Asia/Colombo'))::int as today
+         from site_visitors
+        where last_seen_at > now() - interval '2 days'`,
+      [ONLINE_SECONDS]
+    );
+    const pages = await query(
+      `select path, count(*)::int as count from site_visitors
+        where last_seen_at > now() - make_interval(secs => $1)
+        group by path order by count desc, path limit 6`,
+      [ONLINE_SECONDS]
+    );
+    empty.visitors = { now: counts?.now ?? 0, lastHour: counts?.last_hour ?? 0, today: counts?.today ?? 0, pages };
+  } catch (err) {
+    if (!isMissingTable(err)) throw err;
+    empty.needsUpgrade = true;
+  }
+  if (includeTeam) {
+    const rows = await query(
+      `select u.id, u.name, u.email, u.role,
+              max(s.last_seen_at) as session_seen,
+              bool_or(s.last_seen_at > now() - make_interval(secs => $1)) as online,
+              u.last_login_at
+         from admin_users u
+         left join admin_sessions s on s.admin_id = u.id and s.expires_at > now()
+        where u.is_active
+        group by u.id
+        order by bool_or(s.last_seen_at > now() - make_interval(secs => $1)) desc nulls last, max(s.last_seen_at) desc nulls last, u.created_at`,
+      [ONLINE_SECONDS]
+    );
+    let remembered = /* @__PURE__ */ new Map();
+    try {
+      const seen = await query(`select id, last_seen_at from admin_users where last_seen_at is not null`);
+      remembered = new Map(seen.map((r) => [r.id, r.last_seen_at]));
+    } catch (err) {
+      if (!isMissingTable(err)) throw err;
+      empty.needsUpgrade = true;
+    }
+    const latest = (...vals) => {
+      const times = vals.filter(Boolean).map((v) => new Date(v).getTime());
+      return times.length ? new Date(Math.max(...times)).toISOString() : null;
+    };
+    empty.team = rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      email: r.email,
+      role: r.role,
+      online: Boolean(r.online),
+      lastSeenAt: latest(r.session_seen, remembered.get(r.id), r.last_login_at)
+    }));
+  }
+  return empty;
+}
+async function touchAdmin(adminId) {
+  try {
+    await query(`update admin_users set last_seen_at = now() where id = $1`, [adminId]);
+  } catch (err) {
+    if (!isMissingTable(err)) throw err;
+  }
+}
+
 // server/orders.ts
 var iso2 = (v) => v instanceof Date ? v.toISOString() : v == null ? "" : String(v);
 function mapOrder(r, items, courier, whatsappNumber) {
@@ -73273,7 +73382,7 @@ async function dashboard() {
 }
 
 // server/routes-admin.ts
-var adminRouter = (0, import_express2.Router)();
+var adminRouter = (0, import_express3.Router)();
 var uuid5 = external_exports.string().uuid();
 function idParam2(v) {
   if (!uuid5.safeParse(v).success) throw new HttpError(404, "Not found.");
@@ -73344,6 +73453,13 @@ var staff2 = requireAdmin();
 var owner2 = requireAdmin({ role: "owner" });
 adminRouter.get("/dashboard", staff2, ah(async (_req, res) => {
   res.json({ ...await dashboard(), emailConfigured: isEmailConfigured() });
+}));
+adminRouter.get("/presence", staff2, ah(async (req, res) => {
+  res.json(await presenceSummary(req.admin.role === "owner"));
+}));
+adminRouter.post("/presence/ping", staff2, ah(async (req, res) => {
+  await touchAdmin(req.admin.id);
+  res.json({ ok: true });
 }));
 var orderStatus = external_exports.enum(["pending_whatsapp", "confirmed", "processing", "packed", "dispatched", "delivered", "cancelled"]);
 var listQuery = external_exports.object({
@@ -73749,8 +73865,8 @@ adminRouter.post("/uploads", staff2, rateLimit("upload", 30, 6e4), ah(async (req
 adminRouter.use(businessRouter);
 
 // server/routes-public.ts
-var import_express3 = __toESM(require_express2(), 1);
-var publicRouter = (0, import_express3.Router)();
+var import_express4 = __toESM(require_express2(), 1);
+var publicRouter = (0, import_express4.Router)();
 publicRouter.get("/health", ah(async (_req, res) => {
   let db = "not_configured";
   let diagnostic;
@@ -73835,7 +73951,7 @@ publicRouter.post("/contact", rateLimit("contact", 5, 6e4), ah(async (req, res) 
 
 // server.ts
 import_dotenv.default.config({ quiet: true });
-var app = (0, import_express4.default)();
+var app = (0, import_express5.default)();
 app.set("trust proxy", process.env.VERCEL || process.env.TRUST_PROXY === "true" ? 1 : false);
 app.disable("x-powered-by");
 var PORT = Number(process.env.PORT || 3e3);
@@ -73847,9 +73963,10 @@ app.use((req, res, next) => {
   if (req.path.startsWith("/api/")) res.setHeader("Cache-Control", "no-store");
   next();
 });
-app.use("/api", import_express4.default.json({ limit: "4mb", strict: true }));
+app.use("/api", import_express5.default.json({ limit: "4mb", strict: true }));
 app.use("/api", sameOriginOnly);
 app.use("/api/admin", adminRouter);
+app.use("/api", presenceRouter);
 app.use("/api", publicRouter);
 app.use("/api", (_req, res) => {
   res.status(404).json({ error: "API route not found." });
@@ -73894,7 +74011,7 @@ async function startServer() {
   const isProd = process.env.NODE_ENV === "production" && fs.existsSync(path.join(distDir, "index.html"));
   app.get(["/admin", "/admin/*"], (_req, res) => res.redirect(302, "/control-panel"));
   if (isProd) {
-    app.use(import_express4.default.static(distDir, { index: false }));
+    app.use(import_express5.default.static(distDir, { index: false }));
     app.get(["/control-panel", "/control-panel/*"], (_req, res) => {
       res.setHeader("X-Robots-Tag", "noindex, nofollow");
       res.sendFile(path.join(distDir, "admin.html"));

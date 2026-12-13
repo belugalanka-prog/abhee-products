@@ -11,6 +11,7 @@ import { isDbConfigured, query, queryOne } from './db';
 import { isEmailConfigured } from './email';
 import { ah, HttpError, parseBody, rateLimit } from './http';
 import { businessRouter } from './routes-business';
+import { presenceSummary, touchAdmin } from './presence';
 import {
   dashboard, exportOrdersCsv, getOrder, getOrdersByIds, listOrders, setOrderStatus, setPaymentStatus, updateCourier, updateInternalNotes,
 } from './orders';
@@ -106,6 +107,17 @@ const owner = requireAdmin({ role: 'owner' });
 // ---------------------------------------------------------------------------
 adminRouter.get('/dashboard', staff, ah(async (_req, res) => {
   res.json({ ...(await dashboard()), emailConfigured: isEmailConfigured() });
+}));
+
+// Live visitors on the shop, and (for owners) which team members are online.
+adminRouter.get('/presence', staff, ah(async (req, res) => {
+  res.json(await presenceSummary(req.admin!.role === 'owner'));
+}));
+
+// Heartbeat from every open admin tab (signing in already counts as being online).
+adminRouter.post('/presence/ping', staff, ah(async (req, res) => {
+  await touchAdmin(req.admin!.id);
+  res.json({ ok: true });
 }));
 
 // ---------------------------------------------------------------------------

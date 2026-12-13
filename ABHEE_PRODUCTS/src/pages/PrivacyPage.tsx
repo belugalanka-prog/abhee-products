@@ -50,6 +50,7 @@ export function PrivacyPage() {
           <section>
             <h2 className="font-heading text-xl font-black text-[#181210] mb-3">3. Cookies, browser storage and tracking</h2>
             <p>The website currently uses browser local storage to remember shopping-cart contents. Local storage remains in your browser until it is cleared or the stored cart data is changed. You can clear it through your browser settings, but doing so may remove items saved in your cart.</p>
+            <p className="mt-3">To count how many people are using the website at the same time, your browser also keeps a random visitor number in local storage and tells our server which page is open while you browse. This number is not linked to your name, phone number or orders, and visit records are deleted after 7 days.</p>
             <p className="mt-3">This policy does not claim that we use advertising cookies, web beacons, or third-party analytics. If such tools are introduced later, this policy should be updated to explain what they collect and how you can manage them. Your browser may also allow third-party services opened from this website to set their own cookies or collect information under their own privacy policies.</p>
           </section>
 

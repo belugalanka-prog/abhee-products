@@ -4,6 +4,7 @@ import { StoreProvider } from './context/StoreContext';
 import { SiteLayout } from './components/layout/SiteLayout';
 import { CustomCursor } from './components/ui/CustomCursor';
 import { HomePage } from './pages/HomePage';
+import { useVisitorHeartbeat } from './lib/useVisitorHeartbeat';
 
 // The home page ships with the first download; every other page loads when it is first opened,
 // and the pages people usually visit next are fetched quietly in the background.
@@ -43,6 +44,11 @@ function usePrefetchPages() {
   }, []);
 }
 
+function VisitorHeartbeat() {
+  useVisitorHeartbeat();
+  return null;
+}
+
 function PageFallback() {
   return <div className="min-h-[60vh]" aria-busy="true" />;
 }
@@ -53,6 +59,7 @@ export default function App() {
     <BrowserRouter>
       <StoreProvider>
         <CustomCursor />
+        <VisitorHeartbeat />
         <SiteLayout>
           <Suspense fallback={<PageFallback />}>
           <Routes>

@@ -6,6 +6,7 @@ import { formatLkr, ORDER_STATUS, timeAgo } from '../format';
 import { useApi } from '../hooks';
 import { Alert, Badge, Button, Card, EmptyState, PageHeader, Spinner } from '../ui';
 import { StockEditor } from './StockEditor';
+import { LiveNowCard } from '../live';
 
 interface DashboardData {
   counts: { total: number; pending: number; confirmed: number; in_progress: number; delivered: number; cancelled: number };
@@ -52,6 +53,9 @@ export function DashboardPage() {
         }
       />
       {error && <Alert className="mb-6">{error}</Alert>}
+      <div className="mb-6">
+        <LiveNowCard />
+      </div>
       {!data && loading && <Spinner />}
       {data && (
         <div className="space-y-6">

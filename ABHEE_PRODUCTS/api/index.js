@@ -43513,6 +43513,8 @@ var INITIAL_SETTINGS = {
   socialTiktok: "https://tiktok.com",
   aboutStory: "This is an editable brand story placeholder for ABHEE PRODUCTS. Update this section in the Admin Dashboard with your founding journey, sourcing regions, and preparation craft once ready.",
   ordersEnabled: true,
+  ordersPausedMessage: "",
+  ordersPausedUntil: null,
   updatedAt: "2026-12-11T00:00:00.000Z"
 };
 var INITIAL_CATEGORIES = [
@@ -44029,6 +44031,8 @@ function mapSettings(r) {
     socialTiktok: r.social_tiktok,
     aboutStory: r.about_story,
     ordersEnabled: r.orders_enabled !== false,
+    ordersPausedMessage: r.orders_paused_message ?? "",
+    ordersPausedUntil: r.orders_enabled === false && r.orders_paused_until ? iso(r.orders_paused_until) : null,
     updatedAt: iso(r.updated_at)
   };
 }
@@ -44107,8 +44111,17 @@ function demoProducts() {
 }
 async function getSettings() {
   if (!isDbConfigured()) return { ...INITIAL_SETTINGS };
-  const row = await queryOne(`select * from site_settings where id = 'default'`);
+  let row = await queryOne(`select * from site_settings where id = 'default'`);
+  if (row && row.orders_enabled === false && row.orders_paused_until && new Date(row.orders_paused_until).getTime() <= Date.now()) {
+    row = await queryOne(
+      `update site_settings set orders_enabled = true, orders_paused_until = null, updated_at = now()
+          where id = 'default' and orders_enabled = false and orders_paused_until <= now() returning *`
+    ) ?? await queryOne(`select * from site_settings where id = 'default'`);
+  }
   return row ? mapSettings(row) : { ...INITIAL_SETTINGS };
+}
+function orderingStatus(s) {
+  return { ordersEnabled: s.ordersEnabled, ordersPausedMessage: s.ordersPausedMessage, ordersPausedUntil: s.ordersPausedUntil };
 }
 async function listCategories(includeInactive) {
   if (!isDbConfigured()) return INITIAL_CATEGORIES.filter((c) => includeInactive || c.isActive);
@@ -73735,7 +73748,8 @@ var settingsSchema = external_exports.object({
   socialInstagram: url2,
   socialTiktok: url2,
   aboutStory: external_exports.string().trim().max(5e3),
-  ordersEnabled: external_exports.boolean()
+  // Orders are switched on and off with /orders-switch; an old form that still sends this is ignored.
+  ordersEnabled: external_exports.boolean().optional()
 });
 adminRouter.put("/settings", owner2, ah(async (req, res) => {
   const s = parseBody(settingsSchema, req.body);
@@ -73743,7 +73757,7 @@ adminRouter.put("/settings", owner2, ah(async (req, res) => {
     `update site_settings set brand_name=$1, logo_url=$2, whatsapp_number=$3, phone_number=$4, email=$5, business_address=$6,
        delivery_charge_lkr=$7, free_delivery_threshold_lkr=$8, delivery_note=$9, announcement_bar=$10, hero_headline=$11,
        hero_subheadline=$12, promo_title=$13, promo_subtitle=$14, social_facebook=$15, social_instagram=$16,
-       social_tiktok=$17, about_story=$18, orders_enabled=$19
+       social_tiktok=$17, about_story=$18
      where id = 'default' returning *`,
     [
       s.brandName,
@@ -73763,11 +73777,38 @@ adminRouter.put("/settings", owner2, ah(async (req, res) => {
       s.socialFacebook,
       s.socialInstagram,
       s.socialTiktok,
-      s.aboutStory,
-      s.ordersEnabled
+      s.aboutStory
     ]
   );
   res.json({ settings: mapSettings(row) });
+}));
+adminRouter.get("/orders-switch", staff2, ah(async (_req, res) => {
+  res.json(orderingStatus(await getSettings()));
+}));
+var switchSchema = external_exports.object({
+  ordersEnabled: external_exports.boolean(),
+  pausedMessage: external_exports.string().trim().max(200, "Keep the note under 200 characters.").optional().default(""),
+  pausedUntil: external_exports.string().datetime({ offset: true, message: "Pick a valid time." }).nullable().optional().default(null).refine((v) => v == null || new Date(v).getTime() > Date.now(), "Pick a time in the future.")
+});
+adminRouter.put("/orders-switch", staff2, ah(async (req, res) => {
+  const s = parseBody(switchSchema, req.body);
+  const until = s.ordersEnabled ? null : s.pausedUntil;
+  let needsUpgrade = false;
+  let row;
+  try {
+    row = await queryOne(
+      `update site_settings set orders_enabled = $1, orders_paused_message = $2, orders_paused_until = $3, updated_at = now()
+        where id = 'default' returning *`,
+      [s.ordersEnabled, s.pausedMessage, until]
+    );
+  } catch (err) {
+    if (err.code !== "42703") throw err;
+    needsUpgrade = true;
+    row = await queryOne(`update site_settings set orders_enabled = $1, updated_at = now() where id = 'default' returning *`, [s.ordersEnabled]);
+  }
+  if (!row) throw new HttpError(404, "Store settings are missing. Run supabase/schema.sql once.");
+  console.info(`Orders switched ${s.ordersEnabled ? "ON" : "OFF"} by ${req.admin?.email ?? "admin"}${until ? ` until ${until}` : ""}`);
+  res.json({ ...orderingStatus(mapSettings(row)), needsUpgrade });
 }));
 adminRouter.get("/users", owner2, ah(async (_req, res) => {
   const rows = await query(`select id, email, name, role, is_active, must_change_password, last_login_at, created_at from admin_users order by created_at`);
@@ -73889,8 +73930,12 @@ publicRouter.get("/bootstrap", ah(async (_req, res) => {
     listCategories(false),
     listProducts({ admin: false })
   ]);
-  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=30, stale-while-revalidate=300");
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=15, stale-while-revalidate=45");
   res.json({ settings, categories, products, demoMode: !isDbConfigured() });
+}));
+publicRouter.get("/store-status", ah(async (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.json(orderingStatus(await getSettings()));
 }));
 publicRouter.get("/products/:slug", ah(async (req, res) => {
   const product = await getProductBySlug(req.params.slug);
@@ -73919,6 +73964,10 @@ publicRouter.post("/orders", rateLimit("orders", 10, 6e4), ah(async (req, res) =
   const data = parseBody(orderSchema, req.body, "Please check your delivery details.");
   const check2 = validateCheckoutInput(data);
   if (!check2.valid) throw new HttpError(400, "Please check your delivery details.", { fieldErrors: check2.errors });
+  const status = orderingStatus(await getSettings());
+  if (!status.ordersEnabled) {
+    throw new HttpError(409, "We are not taking orders right now. Please try again later.", { code: "ORDERS_PAUSED", ...status });
+  }
   const { order, duplicate } = await placeOrder(data);
   if (!duplicate) await sendNewOrderEmail(order);
   const { internalNotes: _n, ...publicOrder } = order;

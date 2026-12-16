@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { SiteSettings } from '../../types/store';
 import { api, ApiError, errorMessage } from '../api';
 import { useApi } from '../hooks';
-import { Alert, Button, Card, Field, PageHeader, Spinner, TextArea, TextInput, Toggle } from '../ui';
+import { Alert, Button, Card, Field, PageHeader, Spinner, TextArea, TextInput } from '../ui';
 
 type Draft = Omit<SiteSettings, 'deliveryChargeLkr' | 'freeDeliveryThresholdLkr'> & { deliveryChargeLkr: string; freeDeliveryThresholdLkr: string };
 
@@ -47,7 +47,7 @@ export function SettingsPage() {
     setSaving(true);
     setSaveError(null);
     try {
-      const { id: _id, updatedAt: _u, ...rest } = d;
+      const { id: _id, updatedAt: _u, ordersEnabled: _o, ordersPausedMessage: _m, ordersPausedUntil: _p, ...rest } = d;
       await api('/settings', {
         method: 'PUT',
         body: { ...rest, deliveryChargeLkr: Number(d.deliveryChargeLkr) || 0, freeDeliveryThresholdLkr: d.freeDeliveryThresholdLkr ? Number(d.freeDeliveryThresholdLkr) : null },
@@ -73,7 +73,9 @@ export function SettingsPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Ordering">
           <div className="space-y-4">
-            <Toggle label="Accept online orders" description="Turn off for holidays. Customers will be asked to message you on WhatsApp instead." checked={d.ordersEnabled} onChange={(v) => set('ordersEnabled', v)} />
+            <p className="text-sm text-abhee-muted">
+              To stop or start taking orders, use the <strong className="text-abhee-ink">Taking orders</strong> switch at the top of the menu or on the Dashboard.
+            </p>
             {text('whatsappNumber', 'WhatsApp number', { hint: 'With country code, no + or spaces. Orders are sent here and it is printed on labels, e.g. 94770062303.', required: true })}
             {text('phoneNumber', 'Call number', { hint: 'A second number customers can phone. Shown on the site and on package labels, e.g. 0770062303.', required: true })}
             <div className="grid gap-4 sm:grid-cols-2">

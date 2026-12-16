@@ -1,11 +1,17 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { deliveryQuote, formatLkr } from '../lib/whatsapp';
 import { SafeImage } from '../components/ui/SafeImage';
+import { OrdersPausedNotice } from '../components/ui/OrdersPausedNotice';
 
 export function CartPage() {
-  const { cart, cartCount, cartSubtotal, updateCartQuantity, removeFromCart, settings } = useStore();
+  const { cart, cartCount, cartSubtotal, updateCartQuantity, removeFromCart, settings, orderingOpen, checkOrdering } = useStore();
+
+  useEffect(() => {
+    void checkOrdering();
+  }, [checkOrdering]);
 
   return (
     <div className="bg-white min-h-[70vh] py-12">
@@ -145,6 +151,12 @@ export function CartPage() {
                 </div>
               </dl>
 
+              {!orderingOpen ? (
+                <div className="mt-6">
+                  <OrdersPausedNotice compact />
+                </div>
+              ) : (
+              <>
               <Link
                 to="/checkout"
                 className="mt-6 w-full py-4 px-5 rounded-xl bg-[#CF0F0F] text-white font-heading text-sm font-extrabold abhee-btn-shadow flex items-center justify-center gap-2"
@@ -155,6 +167,8 @@ export function CartPage() {
               <p className="mt-3 text-xs text-[#6B5B53] text-center">
                 No account needed. Confirm your order directly on WhatsApp on the next step.
               </p>
+              </>
+              )}
             </aside>
           </div>
         )}

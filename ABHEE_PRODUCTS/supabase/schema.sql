@@ -40,6 +40,8 @@ create table if not exists public.site_settings (
 );
 alter table public.site_settings add column if not exists free_delivery_threshold_lkr numeric(12, 2);
 alter table public.site_settings add column if not exists orders_enabled boolean not null default true;
+alter table public.site_settings add column if not exists orders_paused_message text not null default '';
+alter table public.site_settings add column if not exists orders_paused_until timestamptz;
 
 -- ---------------------------------------------------------------------
 -- Catalogue
@@ -297,7 +299,7 @@ begin
 
   select * into v_settings from public.site_settings where id = 'default';
   if found and not v_settings.orders_enabled then
-    raise exception 'Online orders are paused right now. Please contact us on WhatsApp.' using errcode = 'P0001';
+    raise exception 'We are not taking orders right now. Please try again later.' using errcode = 'P0001';
   end if;
 
   if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then

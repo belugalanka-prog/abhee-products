@@ -5,6 +5,7 @@ import { Minus, Plus, ShoppingBag, Trash2, X, ArrowRight } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { deliveryQuote, formatLkr } from '../../lib/whatsapp';
 import { SafeImage } from '../ui/SafeImage';
+import { OrdersPausedNotice } from '../ui/OrdersPausedNotice';
 
 export function CartDrawer() {
   const {
@@ -16,7 +17,14 @@ export function CartDrawer() {
     updateCartQuantity,
     removeFromCart,
     settings,
+    orderingOpen,
+    checkOrdering,
   } = useStore();
+
+  // Ask the server whether orders are on each time the bag opens (the page itself may be minutes old).
+  useEffect(() => {
+    if (cartOpen) void checkOrdering();
+  }, [cartOpen, checkOrdering]);
 
   useEffect(() => {
     if (!cartOpen) return;
@@ -172,6 +180,9 @@ export function CartDrawer() {
                   · Cash on Delivery
                 </p>
                 <div className="flex flex-col gap-2.5">
+                  {!orderingOpen ? (
+                    <OrdersPausedNotice compact />
+                  ) : (
                   <Link
                     to="/checkout"
                     onClick={() => setCartOpen(false)}
@@ -180,6 +191,7 @@ export function CartDrawer() {
                     <span>Proceed to Checkout</span>
                     <ArrowRight className="w-4 h-4" />
                   </Link>
+                  )}
                   <Link
                     to="/cart"
                     onClick={() => setCartOpen(false)}

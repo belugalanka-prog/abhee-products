@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { buildWhatsAppUrl, formatLkr, formatPhoneDisplay, phoneHref } from '../../lib/whatsapp';
+import { OrdersPausedBar } from '../ui/OrdersPausedNotice';
 import { CartDrawer } from '../cart/CartDrawer';
 import { SafeImage } from '../ui/SafeImage';
 import { useScrollReveal } from '../../lib/useScrollReveal';
@@ -32,6 +33,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
     toast,
     dismissToast,
     undoRemove,
+    orderingOpen,
   } = useStore();
 
   const location = useLocation();
@@ -123,6 +125,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#181210]">
+      {!orderingOpen && <OrdersPausedBar />}
       {/* 1. Dark Announcement Marquee Bar (Zoff-inspired) */}
       <div className="bg-[#181210] text-white h-9 flex items-center overflow-hidden border-b border-white/10">
         <div className="animate-abhee-marquee flex items-center gap-10 whitespace-nowrap text-[11px] font-heading font-semibold tracking-[0.14em] uppercase">

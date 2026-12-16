@@ -167,8 +167,12 @@ export interface SiteSettings {
   socialInstagram: string;
   socialTiktok: string;
   aboutStory: string;
-  /** When false the checkout is paused (e.g. holidays) and customers are sent to WhatsApp. */
+  /** When false the shop is not taking orders: customers can browse but cannot check out. */
   ordersEnabled: boolean;
+  /** Short note shown to customers while orders are paused, e.g. "Back on Monday". */
+  ordersPausedMessage: string;
+  /** When set, orders switch back on by themselves at this time (ISO). null = until turned on by hand. */
+  ordersPausedUntil: string | null;
   updatedAt: string;
 }
 

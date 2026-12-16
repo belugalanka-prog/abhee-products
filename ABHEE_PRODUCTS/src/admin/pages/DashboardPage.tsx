@@ -7,6 +7,7 @@ import { useApi } from '../hooks';
 import { Alert, Badge, Button, Card, EmptyState, PageHeader, Spinner } from '../ui';
 import { StockEditor } from './StockEditor';
 import { LiveNowCard } from '../live';
+import { OrdersSwitchCard } from '../ordersSwitch';
 
 interface DashboardData {
   counts: { total: number; pending: number; confirmed: number; in_progress: number; delivered: number; cancelled: number };
@@ -53,6 +54,9 @@ export function DashboardPage() {
         }
       />
       {error && <Alert className="mb-6">{error}</Alert>}
+      <div className="mb-6">
+        <OrdersSwitchCard />
+      </div>
       <div className="mb-6">
         <LiveNowCard />
       </div>

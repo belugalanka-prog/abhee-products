@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { Calculator, ExternalLink, FolderTree, LayoutDashboard, LogOut, Mail, Menu, Package, Printer, Settings, ShoppingBag, Truck, UserCircle, Users, Wallet, Wheat, X } from 'lucide-react';
 import { useAuth } from './auth';
 import { useAdminHeartbeat } from './live';
+import { OrdersSwitchPill, OrdersSwitchProvider } from './ordersSwitch';
 
 const LOGO = '/assets/aistudio/logo-01_23ab6ee5.png';
 
@@ -70,13 +71,15 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   );
 
   return (
+    <OrdersSwitchProvider>
     <div className="lg:flex min-h-screen">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2">
         Skip to content
       </a>
       {/* Mobile top bar */}
       <div className="print:hidden lg:hidden sticky top-0 z-30 flex items-center justify-between bg-white border-b border-abhee-line px-4 h-14">
-        <img src={LOGO} alt="ABHEE PRODUCTS" className="h-8 w-auto" />
+        <img src={LOGO} alt="ABHEE PRODUCTS" className="h-8 w-auto shrink-0" />
+        <OrdersSwitchPill className="mx-2 min-w-0 max-w-[60vw]" />
         <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} className="p-2 rounded-lg hover:bg-abhee-cream cursor-pointer">
           <Menu className="w-5 h-5" />
         </button>
@@ -101,6 +104,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         <div className="px-2 mb-6">
           <img src={LOGO} alt="ABHEE PRODUCTS" className="h-10 w-auto" />
           <p className="mt-2 font-heading text-[11px] font-bold uppercase tracking-[0.14em] text-abhee-red">Admin panel</p>
+          <OrdersSwitchPill className="mt-3 w-full justify-start" />
         </div>
         <div className="flex-1">{nav}</div>
         {footer}
@@ -109,5 +113,6 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
     </div>
+    </OrdersSwitchProvider>
   );
 }

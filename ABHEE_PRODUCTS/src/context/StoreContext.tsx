@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { CartItem, Category, Product, ProductVariant, SiteSettings } from '../types/store';
+import { isTakingOrders, type OrderingStatus } from '../lib/ordering';
 
 interface ToastState {
   id: number;
@@ -14,6 +15,12 @@ interface StoreContextValue {
   loading: boolean;
   error: string | null;
   refreshStore: () => Promise<void>;
+  /** False while the owner has paused orders. Customers can still browse and fill their bag. */
+  orderingOpen: boolean;
+  ordering: OrderingStatus | null;
+  /** Asks the server (uncached) whether orders are on. Used by the cart and checkout. */
+  checkOrdering: () => Promise<void>;
+  setOrdering: (status: OrderingStatus) => void;
   cart: CartItem[];
   cartCount: number;
   cartSubtotal: number;
@@ -56,6 +63,36 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [cartOpen, setCartOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
+  const [liveOrdering, setLiveOrdering] = useState<OrderingStatus | null>(null);
+  const [clock, setClock] = useState(() => Date.now());
+
+  const ordering = useMemo<OrderingStatus | null>(
+    () =>
+      liveOrdering ??
+      (settings
+        ? { ordersEnabled: settings.ordersEnabled, ordersPausedMessage: settings.ordersPausedMessage ?? '', ordersPausedUntil: settings.ordersPausedUntil ?? null }
+        : null),
+    [liveOrdering, settings]
+  );
+  const orderingOpen = isTakingOrders(ordering, clock);
+
+  const checkOrdering = useCallback(async () => {
+    try {
+      const res = await fetch('/api/store-status', { cache: 'no-store' });
+      if (!res.ok) return;
+      setLiveOrdering((await res.json()) as OrderingStatus);
+      setClock(Date.now());
+    } catch {
+      // Offline: keep what we know. The server still refuses orders while paused.
+    }
+  }, []);
+
+  // While a timed pause is running, notice when its time passes.
+  useEffect(() => {
+    if (!ordering || ordering.ordersEnabled || !ordering.ordersPausedUntil) return;
+    const t = window.setInterval(() => setClock(Date.now()), 30_000);
+    return () => window.clearInterval(t);
+  }, [ordering?.ordersEnabled, ordering?.ordersPausedUntil]);
 
   const refreshStore = useCallback(async () => {
     try {
@@ -239,6 +276,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       loading,
       error,
       refreshStore,
+      orderingOpen,
+      ordering,
+      checkOrdering,
+      setOrdering: setLiveOrdering,
       cart,
       cartCount,
       cartSubtotal,
@@ -261,6 +302,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       loading,
       error,
       refreshStore,
+      orderingOpen,
+      ordering,
+      checkOrdering,
       cart,
       cartCount,
       cartSubtotal,

@@ -35,6 +35,8 @@ export const INITIAL_SETTINGS: SiteSettings = {
   aboutStory:
     'This is an editable brand story placeholder for ABHEE PRODUCTS. Update this section in the Admin Dashboard with your founding journey, sourcing regions, and preparation craft once ready.',
   ordersEnabled: true,
+  ordersPausedMessage: '',
+  ordersPausedUntil: null,
   updatedAt: '2026-12-11T00:00:00.000Z',
 };
 

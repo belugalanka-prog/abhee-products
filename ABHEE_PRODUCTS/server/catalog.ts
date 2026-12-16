@@ -27,6 +27,8 @@ export function mapSettings(r: Row): SiteSettings {
     socialTiktok: r.social_tiktok,
     aboutStory: r.about_story,
     ordersEnabled: r.orders_enabled !== false,
+    ordersPausedMessage: r.orders_paused_message ?? '',
+    ordersPausedUntil: r.orders_enabled === false && r.orders_paused_until ? iso(r.orders_paused_until) : null,
     updatedAt: iso(r.updated_at),
   };
 }
@@ -114,8 +116,21 @@ function demoProducts(): Product[] {
 
 export async function getSettings(): Promise<SiteSettings> {
   if (!isDbConfigured()) return { ...INITIAL_SETTINGS };
-  const row = await queryOne(`select * from site_settings where id = 'default'`);
+  let row = await queryOne(`select * from site_settings where id = 'default'`);
+  // A timed pause ends by itself: switch orders back on the first time anyone asks after that time.
+  if (row && row.orders_enabled === false && row.orders_paused_until && new Date(row.orders_paused_until).getTime() <= Date.now()) {
+    row =
+      (await queryOne(
+        `update site_settings set orders_enabled = true, orders_paused_until = null, updated_at = now()
+          where id = 'default' and orders_enabled = false and orders_paused_until <= now() returning *`
+      )) ?? (await queryOne(`select * from site_settings where id = 'default'`));
+  }
   return row ? mapSettings(row) : { ...INITIAL_SETTINGS };
+}
+
+/** What the shop needs to know about taking orders right now. */
+export function orderingStatus(s: SiteSettings) {
+  return { ordersEnabled: s.ordersEnabled, ordersPausedMessage: s.ordersPausedMessage, ordersPausedUntil: s.ordersPausedUntil };
 }
 
 export async function listCategories(includeInactive: boolean): Promise<Category[]> {

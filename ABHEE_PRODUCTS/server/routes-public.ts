@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { validateCheckoutInput } from '../src/lib/whatsapp';
-import { getProductBySlug, getSettings, listCategories, listProducts } from './catalog';
+import { getProductBySlug, getSettings, listCategories, listProducts, orderingStatus } from './catalog';
 import { dbErrorDiagnostic, isDbConfigured, query } from './db';
 import { sendContactEmail, sendNewOrderEmail } from './email';
 import { ah, HttpError, parseBody, rateLimit } from './http';
@@ -33,9 +33,15 @@ publicRouter.get('/bootstrap', ah(async (_req, res) => {
     listCategories(false),
     listProducts({ admin: false }),
   ]);
-  // Short CDN cache so a busy storefront doesn't hit the database on every page view.
-  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=300');
+  // Short CDN cache; kept short so switching orders on/off shows up quickly.
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=45');
   res.json({ settings, categories, products, demoMode: !isDbConfigured() });
+}));
+
+/** Live "are we taking orders?" check for the cart and checkout. Never cached. */
+publicRouter.get('/store-status', ah(async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(orderingStatus(await getSettings()));
 }));
 
 publicRouter.get('/products/:slug', ah(async (req, res) => {
@@ -75,6 +81,11 @@ publicRouter.post('/orders', rateLimit('orders', 10, 60_000), ah(async (req, res
   const data = parseBody(orderSchema, req.body, 'Please check your delivery details.');
   const check = validateCheckoutInput(data);
   if (!check.valid) throw new HttpError(400, 'Please check your delivery details.', { fieldErrors: check.errors });
+
+  const status = orderingStatus(await getSettings());
+  if (!status.ordersEnabled) {
+    throw new HttpError(409, 'We are not taking orders right now. Please try again later.', { code: 'ORDERS_PAUSED', ...status });
+  }
 
   const { order, duplicate } = await placeOrder(data);
   if (!duplicate) await sendNewOrderEmail(order);

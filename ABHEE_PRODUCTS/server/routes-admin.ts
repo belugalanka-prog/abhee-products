@@ -6,7 +6,7 @@ import {
   attemptLogin, createSession, destroySession, generateTempPassword, hashPassword, passwordProblem,
   requireAdmin, verifyPassword, hasAnyAdmin,
 } from './auth';
-import { getSettings, listCategories, listProducts, mapSettings } from './catalog';
+import { getSettings, listCategories, listProducts, mapSettings, orderingStatus } from './catalog';
 import { isDbConfigured, query, queryOne } from './db';
 import { isEmailConfigured } from './email';
 import { ah, HttpError, parseBody, rateLimit } from './http';
@@ -436,7 +436,8 @@ const settingsSchema = z.object({
   socialInstagram: url,
   socialTiktok: url,
   aboutStory: z.string().trim().max(5000),
-  ordersEnabled: z.boolean(),
+  // Orders are switched on and off with /orders-switch; an old form that still sends this is ignored.
+  ordersEnabled: z.boolean().optional(),
 });
 
 adminRouter.put('/settings', owner, ah(async (req, res) => {
@@ -445,14 +446,55 @@ adminRouter.put('/settings', owner, ah(async (req, res) => {
     `update site_settings set brand_name=$1, logo_url=$2, whatsapp_number=$3, phone_number=$4, email=$5, business_address=$6,
        delivery_charge_lkr=$7, free_delivery_threshold_lkr=$8, delivery_note=$9, announcement_bar=$10, hero_headline=$11,
        hero_subheadline=$12, promo_title=$13, promo_subtitle=$14, social_facebook=$15, social_instagram=$16,
-       social_tiktok=$17, about_story=$18, orders_enabled=$19
+       social_tiktok=$17, about_story=$18
      where id = 'default' returning *`,
     [s.brandName, s.logoUrl, s.whatsappNumber.replace(/[^\d+]/g, ''), s.phoneNumber, s.email, s.businessAddress,
      s.deliveryChargeLkr, s.freeDeliveryThresholdLkr && s.freeDeliveryThresholdLkr > 0 ? s.freeDeliveryThresholdLkr : null,
      s.deliveryNote, s.announcementBar, s.heroHeadline, s.heroSubheadline, s.promoTitle, s.promoSubtitle,
-     s.socialFacebook, s.socialInstagram, s.socialTiktok, s.aboutStory, s.ordersEnabled]
+     s.socialFacebook, s.socialInstagram, s.socialTiktok, s.aboutStory]
   );
   res.json({ settings: mapSettings(row!) });
+}));
+
+// ---------------------------------------------------------------------------
+// Taking orders on / off (owner and staff, so whoever is on duty can pause)
+// ---------------------------------------------------------------------------
+adminRouter.get('/orders-switch', staff, ah(async (_req, res) => {
+  res.json(orderingStatus(await getSettings()));
+}));
+
+const switchSchema = z.object({
+  ordersEnabled: z.boolean(),
+  pausedMessage: z.string().trim().max(200, 'Keep the note under 200 characters.').optional().default(''),
+  pausedUntil: z
+    .string()
+    .datetime({ offset: true, message: 'Pick a valid time.' })
+    .nullable()
+    .optional()
+    .default(null)
+    .refine((v) => v == null || new Date(v).getTime() > Date.now(), 'Pick a time in the future.'),
+});
+
+adminRouter.put('/orders-switch', staff, ah(async (req, res) => {
+  const s = parseBody(switchSchema, req.body);
+  const until = s.ordersEnabled ? null : s.pausedUntil;
+  let needsUpgrade = false;
+  let row;
+  try {
+    row = await queryOne(
+      `update site_settings set orders_enabled = $1, orders_paused_message = $2, orders_paused_until = $3, updated_at = now()
+        where id = 'default' returning *`,
+      [s.ordersEnabled, s.pausedMessage, until]
+    );
+  } catch (err) {
+    // upgrade-v7 not run yet: the note and timer columns are missing, so only flip the switch.
+    if ((err as { code?: string }).code !== '42703') throw err;
+    needsUpgrade = true;
+    row = await queryOne(`update site_settings set orders_enabled = $1, updated_at = now() where id = 'default' returning *`, [s.ordersEnabled]);
+  }
+  if (!row) throw new HttpError(404, 'Store settings are missing. Run supabase/schema.sql once.');
+  console.info(`Orders switched ${s.ordersEnabled ? 'ON' : 'OFF'} by ${req.admin?.email ?? 'admin'}${until ? ` until ${until}` : ''}`);
+  res.json({ ...orderingStatus(mapSettings(row)), needsUpgrade });
 }));
 
 // ---------------------------------------------------------------------------

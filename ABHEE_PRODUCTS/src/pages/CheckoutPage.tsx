@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -19,9 +19,14 @@ import {
 } from '../lib/whatsapp';
 import type { CheckoutFormInput, Order } from '../types/store';
 import { SafeImage } from '../components/ui/SafeImage';
+import { OrdersPausedNotice } from '../components/ui/OrdersPausedNotice';
 
 export function CheckoutPage() {
-  const { cart, cartSubtotal, settings, clearCart, refreshStore, dismissToast } = useStore();
+  const { cart, cartSubtotal, settings, clearCart, refreshStore, dismissToast, orderingOpen, checkOrdering, setOrdering } = useStore();
+
+  useEffect(() => {
+    void checkOrdering();
+  }, [checkOrdering]);
 
   const [form, setForm] = useState<CheckoutFormInput>({
     customerName: '',
@@ -97,6 +102,11 @@ export function CheckoutPage() {
 
       const data = await res.json();
       if (!res.ok) {
+        if (data.code === 'ORDERS_PAUSED') {
+          // Paused while the customer was filling the form: show the paused notice instead.
+          setOrdering({ ordersEnabled: false, ordersPausedMessage: data.ordersPausedMessage ?? '', ordersPausedUntil: data.ordersPausedUntil ?? null });
+          return;
+        }
         if (data.fieldErrors) setFieldErrors(data.fieldErrors);
         throw new Error(data.error || 'Could not save your order. Please try again.');
       }
@@ -322,6 +332,11 @@ export function CheckoutPage() {
 
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Delivery Details Form */}
+          {!orderingOpen ? (
+            <div className="lg:col-span-7">
+              <OrdersPausedNotice />
+            </div>
+          ) : (
           <form onSubmit={handleSubmit} noValidate className="lg:col-span-7 space-y-5">
             {serverError && (
               <div
@@ -504,6 +519,7 @@ export function CheckoutPage() {
               </p>
             </div>
           </form>
+          )}
 
           {/* Order Summary Sidebar */}
           <aside className="lg:col-span-5 bg-[#FDF9F0] rounded-3xl p-6 sm:p-7 border border-[#181210]/12 lg:sticky lg:top-24">

@@ -19,7 +19,7 @@ import { SafeImage } from '../components/ui/SafeImage';
 export function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { products, addToCart, setCartOpen, loading } = useStore();
+  const { products, addToCart, setCartOpen, loading, orderingOpen } = useStore();
 
   const product = products.find((p) => p.slug === slug);
   const [selectedVariantId, setSelectedVariantId] = useState<string>('');
@@ -305,6 +305,7 @@ export function ProductDetailPage() {
               </button>
             </div>
 
+            {orderingOpen && (
             <button
               type="button"
               disabled={outOfStock}
@@ -314,6 +315,7 @@ export function ProductDetailPage() {
               <MessageCircle className="w-4 h-4" />
               <span>Proceed Straight to WhatsApp Checkout</span>
             </button>
+            )}
 
             {/* Product Information Panels */}
             <div className="mt-8 space-y-5 pt-7 border-t border-[#181210]/10">
